@@ -1,5 +1,13 @@
 # FileIntelligence — System Architecture
 
+## Two applications in one repository
+
+The agreed design keeps a Python desktop application for local and removable storage and a Laravel web application for authorized cloud storage. Each owns its dependencies, runtime and tests. They share documentation, terminology and test scenarios. Neither application requires the other to run.
+
+The web application will accept a folder selection through a browser, check authorization, request metadata from Google Drive and group candidates for review. Keep provider-specific calls separate from comparison logic. The first scan is read-only. No hosting service, database or permanent storage of user files has been selected.
+
+The desktop sections below describe the Python design. References to deferred cloud integration apply to desktop features. Web development can proceed independently. See the [paired workflow](docs/WORKFLOW_COMPARISON.md).
+
 ## 1. Introduction
 
 This document defines the technical architecture, system components, design principles and integration strategies for FileIntelligence.
@@ -601,33 +609,17 @@ Technology selections represent the initial architectural direction and may be r
 
 ## 15. Proposed Repository Structure
 
-The repository will gradually adopt the following structure:
+This is a target layout. Step 1 leaves existing paths unchanged.
 
-- `src/`
-  - `fileintelligence/`
-    - `app/` — Application initialization and coordination.
-    - `ui/` — Application shell and graphical components.
-    - `modules/` — Functional application modules.
-    - `core/` — Shared core services.
-    - `auth/` — Authentication interfaces and providers.
-    - `database/` — Persistence and database management.
-    - `platform/` — Operating system integrations.
-    - `utils/` — Shared utility functions.
-- `tests/` — Automated tests.
-- `assets/` — Application icons and graphical resources.
-- `docs/` — Additional technical documentation.
-- `installer/` — Installation configuration.
-- `scripts/` — Development and build scripts.
-- `.github/workflows/` — Automated GitHub workflows.
-- `main.py` — Application entry point.
-- `requirements.txt` — Python dependencies.
-- `.gitignore` — Version control exclusions.
-- `LICENSE` — Software license.
-- `README.md` — Project introduction.
-- `AGENTS.md` — Development guidelines.
-- `ARCHITECTURE.md` — System architecture.
-- `PROJECT_STATUS.md` — Development status.
-- `ROADMAP.md` — Development roadmap.
+| Location | Responsibility |
+|---|---|
+| Repository root | README, AGENTS, ARCHITECTURE, PROJECT_STATUS, ROADMAP, license, ignore rules and shared workflows |
+| `docs/` | Cross-application feature and workflow comparisons |
+| `desktop/python/` | Python entry point, dependencies, tests, assets, installer and scripts |
+| `desktop/python/src/fileintelligence/` | Proposed desktop package with app, UI, modules, core, auth, database, platform and utilities |
+| `web/laravel/` | Laravel project with Composer dependencies, routes, application code, views, configuration, migrations and tests |
+
+Before moving the prototype, capture its existing launch command and a sample scan. Verify imports, assets, database paths and the same scan after relocation.
 
 Directories and files should be introduced when required rather than creating unnecessary empty components.
 
