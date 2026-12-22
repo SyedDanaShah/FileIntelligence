@@ -2,7 +2,9 @@
 
 **Intelligent File Management and Duplicate Detection System**
 
-FileIntelligence is an open-source Python project designed to simplify file management, detect duplicate files, analyze storage usage and improve storage efficiency through safe and intelligent file operations.
+FileIntelligence is an open-source project with two planned applications in one repository. Python scans local storage on the desktop. Laravel coordinates cloud scans through a web interface, starting with Google Drive. The learning goal is to compare the same workflow in both languages.
+
+**Start here** — [Current progress and next action](PROJECT_STATUS.md#15-immediate-next-actions) · [Feature comparison](docs/FEATURE_COMPARISON.md) · [Workflow comparison](docs/WORKFLOW_COMPARISON.md)
 
 ## Introduction
 
@@ -58,7 +60,9 @@ The project is designed with modularity, maintainability, performance and data s
 
 | Technology | Purpose | Status |
 |---|---|---|
-| Python | Core application development | Selected |
+| Python | Desktop application | Selected |
+| PHP and Laravel | Web application | Selected |
+| Google Drive | First cloud integration | Planned |
 | Git | Version control | Selected |
 | GitHub | Repository and project management | Selected |
 | Database | Local data management | Under evaluation |
@@ -91,13 +95,7 @@ An earlier experimental prototype explored duplicate detection, graphical interf
 
 This repository establishes a new, structured development baseline based on lessons learned from that prototype.
 
-The current focus is on:
-
-- Repository initialization.
-- Project documentation.
-- Requirements definition.
-- Architecture planning.
-- Establishing development standards.
+Step 1 covers the repository review and documentation. The proposed application roots are `desktop/python/` and `web/laravel/`. The next task is to locate and verify the earlier Python prototype before moving any files.
 
 The software is not currently available as a stable production release.
 
@@ -114,9 +112,9 @@ Usage instructions, screenshots and examples will be added as application featur
 | Document | Description |
 |---|---|
 | [AGENTS.md](AGENTS.md) | AI development guidelines and engineering standards |
-| ARCHITECTURE.md | Technical architecture and design decisions |
-| PROJECT_STATUS.md | Development progress and known limitations |
-| ROADMAP.md | Development phases and future objectives |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Technical architecture and design decisions |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Development progress and known limitations |
+| [ROADMAP.md](ROADMAP.md) | Development phases and future objectives |
 
 ## Data Safety
 
