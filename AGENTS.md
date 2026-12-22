@@ -5,12 +5,19 @@
 **Project Name:** FileIntelligence  
 **Project Owner:** Syed Dana Shah  
 **Project Type:** Open-source software  
-**Primary Language:** Python  
+**Languages:** Python for desktop and PHP for Laravel  
 **License:** MIT
 
-FileIntelligence is a Python-based file management system designed to help users detect duplicate files, analyze storage usage and manage files safely and efficiently.
+FileIntelligence is a file management project designed to help users detect duplicate files, analyze storage usage and manage files safely and efficiently.
 
 The project also serves as a personal software development portfolio and a practical learning environment for software engineering.
+
+### Resuming work
+
+1. Read [current status](PROJECT_STATUS.md) and [next actions](PROJECT_STATUS.md#15-immediate-next-actions). Check the branch and files before assuming the local prototype has been imported.
+2. Identify whether the change affects desktop, web or shared documentation. Read the relevant architecture and roadmap sections. Use hyphens in branch names, for example `feature-laravel-foundation`.
+3. Keep the applications independently runnable. Explain equivalent operations using [the workflow comparison](docs/WORKFLOW_COMPARISON.md). Record feature evidence in [the comparison matrix](docs/FEATURE_COMPARISON.md) and project status.
+4. Leave a handoff with the change, tests run, remaining uncertainty and next action. Keep credentials, tokens, real file inventories and private test data out of this public repository.
 
 ## 2. Project Objectives
 
