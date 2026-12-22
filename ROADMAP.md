@@ -1,5 +1,22 @@
 # FileIntelligence — Development Roadmap
 
+## Shared project sequence
+
+These steps coordinate the two applications. The numbered phases below remain the detailed Python desktop plan. Step 1 does not complete desktop Phase 1. The web track can start after the repository layout is verified.
+
+| Step | Work | Evidence needed to finish |
+|---|---|---|
+| 1 | Review the repository and record agreements | Baseline commit, gaps and next actions in [project status](PROJECT_STATUS.md) |
+| 2 | Confirm architecture and prototype source | Identify the authoritative local copy or commit and review the proposed paths |
+| 3–4 | Organize the repository and verify Python | Compare startup and a read-only scan before and after moving files |
+| 5–6 | Initialize Laravel and learn its structure | Run locally and trace a request from a route to a view |
+| 7 | Build the dashboard | Test empty, sample and error states on desktop and phone |
+| 8–9 | Authorize and connect Google Drive | List a test folder across pages and handle revoked access |
+| 10 | Detect cloud duplicates | Pass the [shared scan exercise](docs/WORKFLOW_COMPARISON.md) without modifying files |
+| 11 | Plan and test cloud file management | Confirm scope, permissions, selection, cancellation and recovery with disposable files before enabling changes |
+| 12 | Compare both implementations | Link code and observed results in both comparison documents |
+| 13 | Deploy the web application | Choose hosting and verify access, configuration and rollback in staging |
+
 ## 1. Introduction
 
 This document defines the development phases, priorities, dependencies, learning objectives and completion criteria for FileIntelligence.
@@ -1116,15 +1133,15 @@ Development should occur in appropriate feature or development branches.
 
 Proposed branch names include:
 
-- feature/project-foundation
-- feature/scanning-engine
-- feature/duplicate-detection
-- feature/application-shell
-- feature/database
-- feature/local-authentication
-- feature/session-recovery
-- feature/file-management
-- feature/windows-installer
+- feature-project-foundation
+- feature-scanning-engine
+- feature-duplicate-detection
+- feature-application-shell
+- feature-database
+- feature-local-authentication
+- feature-session-recovery
+- feature-file-management
+- feature-windows-installer
 - release/v1.0.0
 
 Branch names are illustrative and may be adjusted according to development requirements.
