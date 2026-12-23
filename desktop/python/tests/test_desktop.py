@@ -105,6 +105,14 @@ class DesktopTest(unittest.TestCase):
         self.assertTrue(self.review(self.plan())[2])
         self.assertTrue(self.b.exists())
 
+    def test_conflicting_bytes_even_if_digest_matches(self):
+        group = self.plan()
+        different = str(self.base / "C.txt")
+        fake_keeper = (different, duplicate_cleaner.signature(different), group[0][2])
+        target = next(item for item in group if item[0] == str(self.b))
+        self.assertTrue(self.review([target, fake_keeper])[2])
+        self.trash.assert_not_called()
+
     def test_hard_link(self):
         group = self.plan()
         os.link(self.b, self.base / "alias")

@@ -573,9 +573,14 @@ class App:
             )
             return
         try:
-            from send2trash import send2trash
+            if os.name == "nt":
+                from send2trash.win.modern import send2trash
+            else:
+                from send2trash import send2trash
         except ImportError:
-            messagebox.showerror("Dependency", "Run: python -m pip install send2trash")
+            messagebox.showerror(
+                "Dependency", "Run: python -m pip install -r requirements.txt"
+            )
             return
         marked = frozenset(self.marked)
         win = tk.Toplevel(self.root)

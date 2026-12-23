@@ -8,6 +8,19 @@ from duplicate_cleaner import signature, digest
 from storage import LOG, LOG3
 
 
+def matching_bytes(target, keeper, stop):
+    """Independently compare the bytes before requesting a recycle operation."""
+    with open(target, "rb") as left, open(keeper, "rb") as right:
+        while True:
+            if stop.is_set():
+                raise InterruptedError()
+            chunk = left.read(1024 * 1024)
+            if chunk != right.read(1024 * 1024):
+                return False
+            if not chunk:
+                return True
+
+
 def recycle(plans, marked, protected, stop, emit, send2trash):
     total = len(marked)
     started = time.monotonic()
@@ -54,7 +67,7 @@ def recycle(plans, marked, protected, stop, emit, send2trash):
                             kh == h
                             and signature(kp) == ks
                             and not os.path.samefile(kp, p)
-                            and digest(kp, stop) == h
+                            and matching_bytes(p, kp, stop)
                             and signature(kp) == ks
                         ):
                             valid = True
