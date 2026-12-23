@@ -2,7 +2,7 @@
 
 **Intelligent File Management and Duplicate Detection System**
 
-FileIntelligence is an open-source project with two planned applications in one repository. Python scans local storage on the desktop. Laravel coordinates cloud scans through a web interface, starting with Google Drive. The learning goal is to compare the same workflow in both languages.
+FileIntelligence is an open-source project with two prototype applications in one repository. Python scans local storage on the desktop. Laravel coordinates cloud scans through a web interface, starting with Google Drive. The learning goal is to compare the same workflow in both languages.
 
 **Start here** — [Current progress and next action](PROJECT_STATUS.md#15-immediate-next-actions) · [Feature comparison](docs/FEATURE_COMPARISON.md) · [Workflow comparison](docs/WORKFLOW_COMPARISON.md)
 
@@ -23,7 +23,7 @@ The project is designed with modularity, maintainability, performance and data s
 - Support large directories and external storage devices.
 - Establish a modular architecture that supports future expansion.
 
-## Planned Features
+## Feature goals
 
 ### Duplicate Detection
 
@@ -62,12 +62,12 @@ The project is designed with modularity, maintainability, performance and data s
 |---|---|---|
 | Python | Desktop application | Selected |
 | PHP and Laravel | Web application | Selected |
-| Google Drive | First cloud integration | Planned |
+| Google Drive | First cloud integration | Read-only prototype |
 | Git | Version control | Selected |
 | GitHub | Repository and project management | Selected |
-| Database | Local data management | Under evaluation |
-| GUI Framework | Desktop application interface | Under evaluation |
-| Hashing Algorithm | File content identification | Under evaluation |
+| SQLite | Desktop inventory and settings | Prototype |
+| Tkinter | Desktop application interface | Prototype |
+| SHA-256 | File content identification | Prototype |
 | Testing Framework | Software quality assurance | Under evaluation |
 
 Additional technologies will be selected based on technical requirements, performance, maintainability and compatibility.
@@ -87,25 +87,16 @@ FileIntelligence follows a structured software engineering approach focused on:
 
 The project will evolve through clearly defined development phases, with each phase introducing and validating specific capabilities.
 
-## Project Status
+## Run the prototypes
 
-**Current Phase: Project Initialization**
+[Setup instructions and sample exercise](docs/RUN_PROTOTYPES.md)
 
-An earlier experimental prototype explored duplicate detection, graphical interfaces, local data storage and file deletion operations.
+| Application | Start in | What you can try |
+|---|---|---|
+| Python desktop | [desktop/python](desktop/python) | Scan local and removable volumes together, protect folders and review files before recycling |
+| Laravel web | [web/laravel](web/laravel) | Compare sample folders, or connect Google Drive for read-only metadata review |
 
-This repository establishes a new, structured development baseline based on lessons learned from that prototype.
-
-Step 1 covers the repository review and documentation. The proposed application roots are `desktop/python/` and `web/laravel/`. The next task is to locate and verify the earlier Python prototype before moving any files.
-
-The software is not currently available as a stable production release.
-
-## Installation
-
-Installation instructions will be provided once the initial working version is available.
-
-## Usage
-
-Usage instructions, screenshots and examples will be added as application features are implemented and validated.
+Both versions retain the V3 folder list, recommendations, filters and grouped results. Start with the web demo for a three-file comparison without credentials. Live Drive access and Windows external-drive recycling still need acceptance testing on this build. No stable release is available.
 
 ## Project Documentation
 

@@ -1,5 +1,9 @@
 # FileIntelligence — Development Roadmap
 
+## Prototype checkpoint
+
+The V3 import and the first Laravel workflow are available for side-by-side testing. Steps 2–4 used the saved V3 copy. Compare it with any newer Windows source before retiring local files. Steps 5–10 have prototype coverage, with real Drive authorization and device testing still pending. Keep Step 11 cloud changes disabled until the safety review. [Latest evidence](PROJECT_STATUS.md#15-immediate-next-actions) takes precedence over historical phase descriptions below.
+
 ## Shared project sequence
 
 These steps coordinate the two applications. The numbered phases below remain the detailed Python desktop plan. Step 1 does not complete desktop Phase 1. The web track can start after the repository layout is verified.
@@ -1223,6 +1227,6 @@ The long-term objective is to maintain a reliable, extensible and professionally
 
 ---
 
-Current development phase: Phase 0 — Project Initialization.
+Current work covers paired prototype validation.
 
-Next development phase: Phase 1 — Development Environment and Foundation.
+Next steps are tracked in PROJECT_STATUS.md.

@@ -11,7 +11,7 @@ Start with a read-only exercise. Put the same synthetic test files in a local fo
 | Narrow the search | Group readable files by byte size. | Group ordinary files with known sizes. Track shortcuts and native Google documents separately. |
 | Compare | Hash same-size candidates and verify bytes before any future removal. | Compare checksums only when the algorithm and representation match. Report missing checksums as unresolved. |
 | Display | A background task reports groups to the desktop window. | Laravel returns results to a browser view. Show incomplete scans and skipped items. |
-| Review | Open the containing folder. | Open the authorized Drive item. Neither path changes the file. |
+| Review | Open the containing folder. | Review marked paths and IDs. The web app cannot modify Drive files. |
 
 The browser sends a folder selection. Laravel coordinates the scan and prepares the result. Google Drive holds the files. A web deployment has no general access to the user's laptop.
 
@@ -23,6 +23,13 @@ The browser sends a folder selection. Laravel coordinates the scan and prepares 
 4. Repeat with a forced small page size on Drive and an unreadable file locally. Compare reported gaps. A failed page must not appear as a complete scan.
 5. Record the commit, environment, file counts, groups, skipped items and observed errors for each run. Compare group membership before timing the scans.
 
-## Code walkthrough for future lessons
+## Trace the same action
 
-For each step above, link the actual Python function and PHP method when available. Explain their inputs, outputs, failure handling and which work the framework performs. Record one change the learner tried and the result. No paired implementation has been tested yet.
+| Action | Python | Laravel |
+|---|---|---|
+| Start | [App.start](../desktop/python/ui/main_window.py) starts a worker thread. | [review.js](../web/laravel/public/review.js) sends POST /scan through [web.php](../web/laravel/routes/web.php) to [ReviewController::scan](../web/laravel/app/ReviewController.php). |
+| Find candidates | [scan and digest](../desktop/python/duplicate_cleaner.py) read local files and reuse SQLite hashes. | [DriveInventory::collect](../web/laravel/app/DriveInventory.php) reads metadata across pages. [DuplicateScanner::group](../web/laravel/app/DuplicateScanner.php) groups matching sizes and checksums. |
+| Display | App.poll receives the result and App.show fills the Tk table. | [Blade](../web/laravel/resources/views/review.blade.php) defines controls. JavaScript fills rows from the JSON response. |
+| Review | [recycle](../desktop/python/recycling.py) checks the marked file and a separate keeper after confirmation. | Review lists marked paths and IDs locally. There is no cloud recycle operation. |
+
+Try protecting the older copy. In Python trace App.preferred. In JavaScript trace preferred. In both cases the selected keeper changes without recalculating a file hash.
