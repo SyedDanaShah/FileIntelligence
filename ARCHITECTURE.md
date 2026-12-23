@@ -1,5 +1,9 @@
 # FileIntelligence — System Architecture
 
+## Prototype implementation
+
+The [code comparison](docs/WORKFLOW_COMPARISON.md) maps the current modules. The desktop prototype uses Tkinter and SQLite. The Laravel prototype uses Blade, JavaScript, encrypted file sessions and read-only Google Drive metadata. It runs independently of Python. Keep the V3 layout for this comparison. The desktop shell, CustomTkinter, accounts and expanded persistence described later are longer-term proposals.
+
 ## Two applications in one repository
 
 The agreed design keeps a Python desktop application for local and removable storage and a Laravel web application for authorized cloud storage. Each owns its dependencies, runtime and tests. They share documentation, terminology and test scenarios. Neither application requires the other to run.
@@ -609,7 +613,7 @@ Technology selections represent the initial architectural direction and may be r
 
 ## 15. Proposed Repository Structure
 
-This is a target layout. Step 1 leaves existing paths unchanged.
+Both application roots now exist. The deeper src package and installer remain proposals.
 
 | Location | Responsibility |
 |---|---|
@@ -619,7 +623,7 @@ This is a target layout. Step 1 leaves existing paths unchanged.
 | `desktop/python/src/fileintelligence/` | Proposed desktop package with app, UI, modules, core, auth, database, platform and utilities |
 | `web/laravel/` | Laravel project with Composer dependencies, routes, application code, views, configuration, migrations and tests |
 
-Before moving the prototype, capture its existing launch command and a sample scan. Verify imports, assets, database paths and the same scan after relocation.
+Current desktop modules sit beside main.py with the window in ui/main_window.py. See [setup and validation](docs/RUN_PROTOTYPES.md).
 
 Directories and files should be introduced when required rather than creating unnecessary empty components.
 

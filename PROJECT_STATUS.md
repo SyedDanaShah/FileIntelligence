@@ -10,11 +10,17 @@
 | Repository | SyedDanaShah/FileIntelligence |
 | Languages | Python and PHP |
 | License | MIT |
-| Current Phase | Project Initialization |
-| Development Status | Pre-development |
+| Current Phase | Paired prototype validation |
+| Development Status | In development |
 | Release Status | No stable release |
 | Targets | Windows desktop and browser |
 | Last Updated | 23 December 2026 |
+
+## Step 2 and prototype implementation · 23 December 2026
+
+The owner reported a successful duplicate scan and deletion across folders and an external drive with the original program. The recovered source is the saved single-file `duplicate_cleaner_v3_fixed.py`, SHA-256 `3ed73d86264b65d352ab0df38396470e28d6685d0dad73d78fd3c8581b7954e5`. It matches the described workflow. The untracked Windows three-file split remains unavailable for comparison. No local Windows files were moved or overwritten.
+
+The [Python implementation](desktop/python) separates UI, inventory, storage and recycling. The [Laravel implementation](web/laravel) mirrors selection and review in a browser. Start with the [setup guide](docs/RUN_PROTOTYPES.md). Both are prototypes. Preserve the familiar layout during validation.
 
 ## Step 1 review · 23 December 2026
 
@@ -28,17 +34,7 @@ Earlier local setup showed `main.py`, `duplicate_cleaner.py` and `ui/main_window
 
 ## 2. Executive Summary
 
-FileIntelligence is an intelligent file management application planned for Python desktop and Laravel web. The detailed implementation tables below track the desktop plan.
-
-The project aims to provide duplicate file detection, storage analysis, safe file management, local authentication and persistent operation recovery through a modular desktop application.
-
-An earlier experimental prototype was developed to explore duplicate detection and file management functionality.
-
-The current repository establishes a new structured development baseline, incorporating lessons learned from the previous prototype while prioritizing software engineering standards, maintainability and professional development.
-
-The project is currently focused on documentation, architectural planning and development preparation.
-
-No production-ready application is currently available.
+Desktop and web share a comparison exercise. Desktop reads local bytes and supports guarded recycling. Web uses sample data or Google Drive metadata and stops at review. The tables below distinguish the current prototypes from the broader desktop roadmap.
 
 ## 3. Project Background
 
@@ -89,22 +85,9 @@ The project will be developed incrementally, with emphasis on understanding each
 
 ## 4. Current Project Phase
 
-### Phase 0 — Project Initialization
+### Paired prototype validation
 
-The current phase establishes the foundation for future software development.
-
-Primary objectives include:
-
-- Creating the public GitHub repository.
-- Establishing the project identity.
-- Defining project objectives.
-- Establishing AI development guidelines.
-- Defining the system architecture.
-- Documenting the current project status.
-- Establishing the development roadmap.
-- Preparing the development environment.
-
-Implementation of the formal application will begin after the initialization phase.
+The original and split desktop versions were compared with synthetic data. Web setup, browser behavior and simulated Drive responses were checked locally. See sections 10 and 15 for remaining device and account checks.
 
 ## 5. Documentation Status
 
@@ -116,7 +99,7 @@ Implementation of the formal application will begin after the initialization pha
 | PROJECT_STATUS.md | Current document | Development baseline |
 | ROADMAP.md | Reviewed | Development planning |
 | LICENSE | Present | Software licensing |
-| .gitignore | Present, web exclusions pending review | Version control exclusions |
+| .gitignore | Reviewed with Laravel exclusions | Version control exclusions |
 
 Documentation status should be updated after repository contents have been verified.
 
@@ -146,12 +129,13 @@ Architectural approval does not indicate that the corresponding functionality ha
 
 | Technology | Selection Status | Implementation Status |
 |---|---|---|
-| Python | Selected | Not started |
-| CustomTkinter | Selected | Not started |
-| SQLite | Selected | Not started |
-| SHA-256 | Selected | Not started |
-| Python threading | Selected | Not started |
-| Python queues | Selected | Not started |
+| Python | Selected | Prototype |
+| Tkinter | V3 interface retained | Prototype |
+| CustomTkinter | Deferred | Not started |
+| SQLite | Selected | Prototype |
+| SHA-256 | Selected | Prototype |
+| Python threading | Selected | Prototype |
+| Python queues | Selected | Prototype |
 | Git | Selected | Repository established |
 | GitHub | Selected | Repository established |
 | PyInstaller | Selected | Not started |
@@ -159,9 +143,9 @@ Architectural approval does not indicate that the corresponding functionality ha
 | Google Sites | Selected for distribution | Not started |
 | GitHub Releases | Selected for distribution | Not started |
 | Password hashing algorithm | Under evaluation | Not started |
-| Automated testing framework | Under evaluation | Not started |
+| Automated testing | unittest and standalone PHP checks | Prototype |
 | GitHub Actions | Planned | Not started |
-| Cloud authentication provider | Deferred | Not started |
+| Google OAuth | Web only | Live test pending |
 
 Technology selections may be revised based on implementation experience and testing results.
 
@@ -171,9 +155,9 @@ Technology selections may be revised based on implementation experience and test
 
 | Feature | Status |
 |---|---|
-| Python project structure | Not started |
-| Application entry point | Not started |
-| Dependency management | Not started |
+| Python project structure | Prototype |
+| Application entry point | Prototype |
+| Dependency management | Prototype |
 | Application configuration | Not started |
 | Logging infrastructure | Not started |
 | Shared service interfaces | Not started |
@@ -182,28 +166,28 @@ Technology selections may be revised based on implementation experience and test
 
 | Feature | Status |
 |---|---|
-| Main application window | Not started |
+| Main application window | Prototype |
 | Persistent navigation sidebar | Not started |
 | Dynamic module workspace | Not started |
 | Dashboard | Not started |
 | Account section | Not started |
-| Status bar | Not started |
+| Status bar | Prototype |
 | Application settings interface | Not started |
 
 ### 8.3 Duplicate Detection
 
 | Feature | Status |
 |---|---|
-| Directory scanning | Not started |
-| File metadata collection | Not started |
-| File size grouping | Not started |
+| Directory scanning | Prototype |
+| File metadata collection | Prototype |
+| File size grouping | Prototype |
 | Partial hash calculation | Not started |
-| Full SHA-256 hashing | Not started |
-| Byte-by-byte verification | Not started |
-| Duplicate grouping | Not started |
-| Duplicate result presentation | Not started |
-| Scan progress reporting | Not started |
-| Scan cancellation | Not started |
+| Full SHA-256 hashing | Prototype |
+| Byte-by-byte verification | Before recycling |
+| Duplicate grouping | Prototype |
+| Duplicate result presentation | Prototype |
+| Scan progress reporting | Prototype |
+| Scan cancellation | Prototype |
 
 ### 8.4 Authentication and Account Management
 
@@ -222,13 +206,13 @@ Technology selections may be revised based on implementation experience and test
 
 | Feature | Status |
 |---|---|
-| SQLite database initialization | Not started |
+| SQLite database initialization | Prototype |
 | Database schema design | Not started |
 | User records | Not started |
 | Scan session records | Not started |
 | Scan file records | Not started |
 | Duplicate group records | Not started |
-| File operation history | Not started |
+| File operation history | Local CSV logs |
 | Database transactions | Not started |
 | Database schema versioning | Not started |
 
@@ -240,8 +224,8 @@ Technology selections may be revised based on implementation experience and test
 | Persistent user scan history | Not started |
 | Automatic checkpointing | Not started |
 | Interrupted scan detection | Not started |
-| Scan resumption | Not started |
-| File state revalidation | Not started |
+| Scan resumption | Cached hashes only |
+| File state revalidation | Prototype |
 | External storage reconnection handling | Not started |
 | Guest session cleanup | Not started |
 
@@ -249,14 +233,14 @@ Technology selections may be revised based on implementation experience and test
 
 | Feature | Status |
 |---|---|
-| Individual file selection | Not started |
-| Multiple file selection | Not started |
-| Protected directory rules | Not started |
-| File deletion confirmation | Not started |
-| Recoverable deletion | Not started |
+| Individual file selection | Prototype |
+| Multiple file selection | Prototype |
+| Protected directory rules | Prototype |
+| File deletion confirmation | Prototype |
+| Recoverable deletion | Adapter implemented, Windows recovery pending |
 | Permanent deletion safeguards | Not started |
-| Duplicate revalidation before deletion | Not started |
-| File operation reporting | Not started |
+| Duplicate revalidation before deletion | Prototype |
+| File operation reporting | Prototype |
 
 ### 8.8 Software Distribution
 
@@ -294,24 +278,13 @@ Future capabilities must not be represented as currently available functionality
 
 ## 10. Testing and Validation Status
 
-No formal test evidence has been established for the new development baseline.
-
-| Testing Category | Status |
+| Check | Evidence |
 |---|---|
-| Unit testing | Not started |
-| Integration testing | Not started |
-| System testing | Not started |
-| Regression testing | Not started |
-| Performance testing | Not started |
-| Authentication testing | Not started |
-| Session recovery testing | Not started |
-| File safety testing | Not started |
-| Installation testing | Not started |
-| Manual acceptance testing | Not started |
-
-Previous prototype observations may guide future testing but do not establish test coverage for the current repository.
-
-Test results must be recorded as development progresses.
+| Desktop source and split | Original and split Tk windows started on a virtual display. A and B matched across two distinct Linux filesystems. C had the same size and different bytes. The protected file remained after simulated recycling. |
+| Desktop automated | 11 tests passed on Python 3.12 including unavailable roots, cached hashes, missing keeper, conflicting bytes, hard links and recycle failure. |
+| Laravel automated | 9 checks passed on PHP 8.4 and Laravel 13 using synthetic Drive responses, including paging, access failure, incomplete listing and ID deduplication. |
+| Browser | Demo passed in Chromium at 1240 and 390 px. Checked recommendations, protection, review, filtering, removing and re-adding folders. Repeated after a clean Composer install from cache. |
+| Pending | Physical Windows external storage and restore, actual OAuth callback and Drive scans, real phone, performance and release testing. No production deployment. |
 
 ## 11. Known Risks and Technical Challenges
 
@@ -372,7 +345,7 @@ Required development tools may include:
 - SQLite inspection tools.
 - Testing and debugging tools.
 
-Development environment configuration and dependency installation have not yet been formally validated for this repository.
+Tested versions and limitations are recorded in section 10.
 
 ## 14. Learning and Professional Development Status
 
@@ -406,12 +379,10 @@ The table reflects progress within the current FileIntelligence project rather t
 
 ## 15. Immediate Next Actions
 
-1. Locate the original Python working directory. Check `git status --short --branch`, `git branch -a` and `git ls-files`. Preserve untracked work before switching branches. If the source is missing, resolve its location before recreating anything.
-2. Review the prototype for local data, credentials and machine-specific paths before any public import. Record the source revision, launch command and a read-only sample scan.
-3. Confirm the proposed [layout](ARCHITECTURE.md#15-proposed-repository-structure). Move files on a separate branch only after review. Repeat the Python checks and record any differences.
-4. Follow the [shared sequence](ROADMAP.md#shared-project-sequence) for the Laravel foundation. Keep implementation separate from this documentation change.
-
-Implementation tasks should follow the development guidelines established in AGENTS.md.
+1. Preserve any untracked Windows code. Compare it to the V3 baseline before treating the two as identical. Use a separate checkout for the new branch.
+2. Follow [the acceptance checks](docs/RUN_PROTOTYPES.md) on Windows. Verify the protected copy, external volume behavior and restoration using disposable files.
+3. Run the Laravel demo, then use a Google test account to repeat the same exercise. Verify expired authorization, inaccessible folders and skipped files. Record aggregate results without sharing real file paths or credentials.
+4. Review recovery and permissions separately before implementing any cloud writes. Keep UI redesign deferred.
 
 ## 16. Completion Criteria for Project Initialization
 
@@ -459,9 +430,10 @@ Known limitations and pending validation must be disclosed.
 | 17 December 2026 | Initial system architecture established |
 | 17 December 2026 | Initial project status baseline prepared |
 | 23 December 2026 | Step 1 review recorded. Python source location remains open. Laravel web track added to the plan. |
+| 23 December 2026 | Saved V3 recovered, desktop split and Laravel read-only prototype tested with synthetic data. |
 
 ---
 
-Current project status: Project Initialization.
+Current project status: Paired prototype validation.
 
 This document establishes the starting point for the structured development of FileIntelligence.

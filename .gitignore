@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Desktop inventory and operation logs
+*.db
+*.db-*
+cleanup_log*.csv
+scan_errors.txt
+deletion_errors.txt
