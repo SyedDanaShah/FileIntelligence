@@ -11,7 +11,7 @@ function reset() {
     result = null;
     el('progress').value = 0;
     marked.clear();
-    statusText('Scan all listed folders to compare files.');
+    statusText('Scan compares all listed folders.');
     render();
 }
 
@@ -84,7 +84,7 @@ function render() {
     el('counts').textContent = groups.length + (groups.length === 1 ? ' group · ' : ' groups · ') + visible.length + ' files shown';
     el('scan').disabled = !!pending || !folders.length;
     el('empty').hidden = !!visible.length;
-    el('empty').textContent = !result ? 'Run a scan to compare your folders.'
+    el('empty').textContent = !result ? ''
         : groups.length ? 'No rows match the filter.' : 'No comparable duplicates found.';
     updateSelection();
 }
@@ -148,7 +148,6 @@ function showFolders(selected) {
     if (folders.length && folders.selectedIndex < 0) folders.selectedIndex = 0;
     entries.clear();
     reset();
-    statusText(folders.length ? 'Scan compares all listed folders on this computer.' : 'Add a local folder to start.');
 }
 
 async function restore() {
@@ -181,8 +180,26 @@ el('local').onclick = async () => {
     if (!local || !window.showDirectoryPicker) {
         return statusText('Use Chrome or Edge at http://127.0.0.1:8000 to choose a folder.');
     }
+    await addDirectory(() => window.showDirectoryPicker({mode:'read'}));
+};
+
+folders.ondragover = event => event.preventDefault();
+folders.ondrop = async event => {
+    event.preventDefault();
+    const items = [...event.dataTransfer.items].filter(item => item.kind === 'file');
+    if (items.length !== 1 || !items[0].getAsFileSystemHandle) {
+        return statusText('Drop one folder at a time in Chrome or Edge.');
+    }
+    await addDirectory(() => items[0].getAsFileSystemHandle());
+};
+
+async function addDirectory(pick) {
+    if (pending || el('add').disabled || !local) return;
+    el('add').disabled = true;
     try {
-        const handle = await window.showDirectoryPicker({mode:'read'});
+        const handle = await pick();
+        if (pending) return;
+        if (!handle || handle.kind !== 'directory') return statusText('Choose a folder.');
         for (const [label, old] of handles) {
             if (await old.isSameEntry(handle)) {
                 folders.value = label;
@@ -204,9 +221,15 @@ el('local').onclick = async () => {
             statusText('Added for this session only. Browser storage unavailable.');
         }
     } catch (error) {
-        statusText(error.name === 'AbortError' ? 'No folder added. Try a permitted subfolder.' : 'Folder access failed.');
+        if (error.name === 'AbortError') {
+            if (!result) statusText('Scan compares all listed folders.');
+            return;
+        }
+        statusText('Folder access failed. Check permissions or drop a folder from File Explorer.');
+    } finally {
+        el('add').disabled = false;
     }
-};
+}
 el('remove').onclick = async () => {
     const label = folders.value;
     if (!label || pending) return;

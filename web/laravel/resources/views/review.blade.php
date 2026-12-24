@@ -18,12 +18,11 @@
 <button class="primary" id="scan">Scan</button>
 <button id="stop" disabled>Stop</button>
 </div>
-<select class="sources" id="folders" size="4" aria-label="Scan folders">
+<select class="sources" id="folders" title="Drop a folder here from File Explorer" size="4" aria-label="Scan folders">
 
 </select>
 </section>
 <p role="status" id="status">Scan compares all listed folders.</p>
-<small>Matching-size files are processed by PHP on this computer.</small>
 <progress id="progress" value="0" max="100" aria-label="Scan progress"></progress>
 <div class="bar">
 <button id="recommend">Select recommended</button>
@@ -49,7 +48,7 @@
 <thead><tr><th><input type="checkbox" id="all" aria-label="Select all visible files"></th><th>Group</th><th>Recommendation</th><th>File</th><th>Size</th><th>Modified (local)</th><th>Folder / relative path</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
-<p id="empty">Run a scan to compare your folders.</p>
+<p id="empty"></p>
 </div>
 <footer><button id="open" disabled>Open File</button><button id="close">Close</button><output id="total"></output></footer>
 <dialog id="preview"><h2 id="filename"></h2><pre id="contents"></pre>

@@ -16,6 +16,10 @@
 | Targets | Windows desktop and browser |
 | Last Updated | 24 December 2026 |
 
+## Folder picker follow-up · 24 December 2026
+
+Windows screenshots confirmed both dialogs open. Chrome returned AbortError on one attempt. Cause unconfirmed. Aligned the status, progress height and source title. Chromium tests passed with simulated picker cancellation, folder drop, selection, reload and scan. Verify native Windows selection and drop on the laptop next.
+
 ## Local scans · 24 December 2026
 
 Both applications now scan real local folders. Use Add folder → This Computer in each app. The source filter, web demo and sample roots are removed. Google Drive API and mixed-provider scans are deferred. See [local checks](docs/RUN_PROTOTYPES.md).

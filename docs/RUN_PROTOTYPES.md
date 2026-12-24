@@ -39,3 +39,7 @@ Generate the key only on first setup. For later runs start the server from the s
 1. Use Chrome at 127.0.0.1 with APP_ENV=local. Reload with Ctrl+F5. Add folder → This Computer opens the browser picker directly. Choose the same two test directories used above. Grant read access. Choose ordinary subfolders if Chrome blocks a root. Reselect any previously typed paths.
 2. Reload and confirm the folder list returns. Click Scan and allow access if prompted. Compare the same pair in both apps. Open File in Laravel previews text only. Remove Backup and rescan for zero groups. Verify the files still exist.
 3. Try Stop during a longer scan. Compare repeat runs separately because Python caches hashes. PHP receives candidate file bytes on loopback in blocks up to 1 MiB. Keep the server local and use small test folders first.
+
+### Windows picker check
+
+Cancel should leave the list unchanged. After selecting a folder, accept Chrome’s read prompt if shown. Confirm its name is listed and Scan is enabled. Chrome omits the Windows parent path. If the picker closes without granting access, drag one folder from File Explorer onto the web folder list. Check the list after reload.

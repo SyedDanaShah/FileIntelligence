@@ -135,12 +135,12 @@ class App:
         if self.busy:
             return
         dialog = tk.Toplevel(self.root)
-        dialog.title("Add folder")
+        dialog.title("Choose a source")
         dialog.transient(self.root)
         dialog.grab_set()
         panel = ttk.Frame(dialog, padding=14)
         panel.pack(fill="both", expand=True)
-        ttk.Label(panel, text="Choose a source").pack(anchor="w", pady=5)
+        ttk.Label(panel, text="Choose a source", font=("Segoe UI", 13, "bold")).pack(anchor="w", pady=5)
 
         def choose():
             value = filedialog.askdirectory(parent=dialog, mustexist=True, title="Select a folder or drive")
