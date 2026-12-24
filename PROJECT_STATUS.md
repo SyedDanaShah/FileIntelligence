@@ -16,6 +16,12 @@
 | Targets | Windows desktop and browser |
 | Last Updated | 24 December 2026 |
 
+## Shared interface revision · 24 December 2026
+
+This revision supersedes earlier notes about protection and recycling controls. Both apps select recommended keepers and display them first. The header checkbox controls visible rows. Selection cannot trigger deletion. The earlier recycling module remains separate. Browser Stop aborts the client request only. Web log history is disabled and Bin links to Drive trash only when connected. Backend functionality is deferred.
+
+Passed 11 desktop tests, a virtual Tk scan and selection test, and JavaScript DOM checks with simulated scan and cancellation. Next verify the layouts on Windows and Chrome.
+
 ## Side-by-side check · 24 December 2026
 
 Both apps launched on Windows. The owner reported different names and controls. The shared display name is File Intelligence. Desktop controls were checked at 600, 645 and 1100 pixels in virtual Tk. All 11 desktop tests passed. A simulated DOM test covered the web count, recommendations and clearing marks. Repeat the Windows split-screen check with the updated build. Use disposable folders for any desktop recycle checks.

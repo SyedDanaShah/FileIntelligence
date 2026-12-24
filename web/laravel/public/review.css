@@ -38,3 +38,16 @@ dialog::backdrop{background:#14243966}
     th,td{padding:6px}
     .scroll{height:clamp(155px,calc(100dvh - 418px),520px)}
 }
+section{margin-top:10px;align-items:stretch}
+.stack{align-self:stretch}
+.sources{display:block}
+progress{width:100%;height:14px;accent-color:#245c88}
+#filters:not([hidden]){display:flex;gap:8px;margin:6px 0}
+#query{flex:1;min-width:0}
+#search svg{display:block}
+.keeper{background:#e6f2ed;color:#14573f}
+.selected{background:#d6e9fa;color:#173e5c}
+footer{justify-content:flex-start}
+output{margin-left:auto}
+.scroll{height:clamp(145px,calc(100dvh - 400px),540px)}
+#closed{padding:24px}

@@ -20,53 +20,49 @@
 @endif
 </header>
 @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif
-<p>{{ $connected ? 'Add up to eight accessible Google Drive folder links or IDs. Start with small folders.' : 'Work and Backup contain three sample files.' }}</p>
 <section>
-<div class="sources">
-<label for="folders">Scan folders</label>
-<select id="folders" size="4">
-@unless($connected)
-<option selected>Work</option><option>Backup</option>
-@endunless
-</select>
-</div>
 <div class="stack">
 <button id="add">Add folder</button>
 <button id="remove">Remove folder</button>
 <button class="primary" id="scan">Scan</button>
+<button id="stop" disabled>Stop</button>
 </div>
-</section>
-<p role="status" id="status">Scan compares all listed folders. Highlight one to protect it.</p>
-<div class="bar">
-<span id="counts">0 groups · 0 files</span>
-<select id="priority" aria-label="Keep preference">
-<option>Protected first / latest</option><option>Latest modified</option>
-<option>Oldest modified</option><option>Prefer selected folder</option>
+<select class="sources" id="folders" size="4" aria-label="Scan folders">
+@unless($connected)
+<option selected>Work</option><option>Backup</option>
+@endunless
 </select>
-</div>
+</section>
+<p role="status" id="status">Scan compares all listed folders.</p>
+<progress id="progress" value="0" max="100" aria-label="Scan progress"></progress>
 <div class="bar">
 <button id="recommend">Select recommended</button>
-<button id="clear">Clear marks</button>
-<button id="protect">Protect folder</button>
+<button id="refresh">Refresh recommendations</button>
+<button disabled title="Cloud history is unavailable in this read-only build">View deletion log</button>
+<button id="bin" disabled>Bin</button>
 </div>
 <div class="bar">
-<label for="query">Search / extension</label><input type="search" id="query">
-<select id="mode" aria-label="Filter files"><option>All</option><option>Marked</option><option>Recommended</option><option>Protected</option></select>
+<span id="counts"></span>
+<button id="search" aria-label="Search and filter" aria-expanded="false" aria-controls="filters">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+</button>
+<select id="priority" aria-label="Keep preference">
+<option>Latest modified</option><option>Oldest modified</option><option>Prefer selected folder</option>
+</select>
+</div>
+<div id="filters" hidden>
+<input type="search" id="query" placeholder="Search path or extension" aria-label="Search files">
+<select id="mode" aria-label="Filter files"><option>All</option><option>Recommended</option><option>Duplicates</option></select>
 </div>
 <div class="scroll">
 <table>
-<thead><tr><th>Mark</th><th>Group</th><th>Recommendation</th><th>Modified (local)</th><th>Size</th><th>Full file path</th></tr></thead>
+<thead><tr><th><input type="checkbox" id="all" aria-label="Select all visible files"></th><th>Group</th><th>Recommendation</th><th>File</th><th>Size</th><th>Modified (local)</th><th>Full file path</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
 <p id="empty">Run a scan to compare your folders.</p>
 </div>
-<footer><output id="total"></output><button id="review" disabled>Review marked</button></footer>
-<p>Only non-empty files with a SHA-256 checksum are compared. No files are moved or deleted.</p>
-@if (!$configured)
-<details><summary>Using real folders</summary>Configure Google OAuth in the local environment following the repository instructions, then restart Laravel.</details>
-@endif
-<dialog id="dialog"><h2>Review marked files</h2><p>Read-only preview. Check for intentional backups.</p>
-<ul id="paths"></ul><form method="dialog"><button>Close</button></form></dialog>
+<footer><button id="open" disabled>Open File</button><button id="close">Close</button><output id="total"></output></footer>
+<dialog id="preview"><h2 id="filename"></h2><pre>abc</pre><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="picker"><form id="pick">
 <label for="folder">{{ $connected ? 'Google Drive folder link or ID' : 'Sample folder' }}</label>
 @if ($connected)
@@ -77,5 +73,6 @@
 <button>Add</button><button type="button" id="cancel">Cancel</button>
 </form></dialog>
 </main>
+<p id="closed" hidden>File Intelligence closed. <a href="/">Reopen</a></p>
 </body>
 </html>

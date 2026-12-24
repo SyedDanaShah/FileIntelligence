@@ -12,9 +12,9 @@ The two applications answer the same question. Which files appear to be copies, 
 | Folders | Local and removable paths | Demo folders or Google Drive folder links and IDs |
 | Matching | Non-empty sizes, then cached or computed SHA-256 | Non-empty sizes and Drive SHA-256 when available |
 | Review | Group, path, size, date, search, recommendations | Same layout and review actions with browser controls |
-| Protection | Persistent protected directories | Listed roots for the current page only |
+| Protection | Controls removed | Controls removed |
 | Progress | Cancellable worker, reusable hash cache | Bounded synchronous requests, no persistent jobs |
-| Removal | Confirm, recheck and request recycling. Windows acceptance pending | Review only. No write permissions requested |
+| Removal | No delete action, existing log and Bin available | No delete action, Drive Bin link when connected |
 | Evidence | Automated checks and simulated recycling | Demo browser checks and fake Drive pages. Live Google test pending |
 
 See [project status](../PROJECT_STATUS.md) for evidence and [setup](RUN_PROTOTYPES.md) for the acceptance test.
