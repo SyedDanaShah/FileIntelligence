@@ -28,9 +28,9 @@ class App:
         self.filter = tk.StringVar()
         self.mode = tk.StringVar(value="All")
         self.operation = ""
-        root.title("Personal Duplicate Cleaner V3")
-        root.geometry("1150x740")
-        root.minsize(850, 550)
+        root.title("File Intelligence")
+        root.geometry("1100x650")
+        root.minsize(600, 510)
         top = ttk.Frame(root, padding=10)
         top.pack(fill="x")
         self.folders = tk.Listbox(top, height=4, exportselection=False)
@@ -41,23 +41,23 @@ class App:
         for label, fn in [
             ("Add folder", self.add),
             ("Remove folder", self.remove),
-            ("Scan / resume", self.start),
+            ("Scan", self.start),
         ]:
             b = ttk.Button(buttons, text=label, command=fn)
             b.pack(fill="x")
             self.controls.append(b)
-        ttk.Button(buttons, text="Stop current operation", command=self.stop.set).pack(
+        ttk.Button(buttons, text="Stop", command=self.stop.set).pack(
             fill="x"
         )
-        self.status = tk.StringVar(value="Select folders to scan.")
-        ttk.Label(root, textvariable=self.status, wraplength=1050).pack(
+        self.status = tk.StringVar(value="Scan compares all listed folders and reuses saved hashes.")
+        ttk.Label(root, textvariable=self.status, wraplength=560).pack(
             fill="x", padx=10
         )
         self.progress = ttk.Progressbar(root, maximum=100)
         self.progress.pack(fill="x", padx=10, pady=5)
         bar = ttk.Frame(root, padding=8)
         bar.pack(fill="x")
-        self.group_label = ttk.Label(bar, text="No results")
+        self.group_label = ttk.Label(bar, text="0 groups · 0 files")
         self.group_label.pack(side="left", padx=5)
         self.priority = tk.StringVar(value="Protected first / latest")
         ttk.Combobox(
@@ -76,9 +76,8 @@ class App:
         bulk = ttk.Frame(root, padding=5)
         bulk.pack(fill="x")
         for label, fn in [
-            ("Select all recommended", self.recommend),
-            ("Select all (keep one)", self.select_all),
-            ("Deselect all", self.clear_marks),
+            ("Select recommended", self.recommend),
+            ("Clear marks", self.clear_marks),
             ("Refresh recommendations", self.show),
         ]:
             ttk.Button(bulk, text=label, command=fn).pack(side="left", padx=3)
@@ -93,10 +92,12 @@ class App:
             b = ttk.Button(extra, text=label, command=fn)
             b.pack(side="left", padx=2)
             self.controls.append(b)
-        ttk.Label(extra, text="Search / extension:").pack(side="left", padx=4)
-        ttk.Entry(extra, textvariable=self.filter, width=20).pack(side="left")
+        filters = ttk.Frame(root, padding=5)
+        filters.pack(fill="x")
+        ttk.Label(filters, text="Search / extension").pack(side="left", padx=4)
+        ttk.Entry(filters, textvariable=self.filter, width=20).pack(side="left")
         ttk.Combobox(
-            extra,
+            filters,
             textvariable=self.mode,
             values=["All", "Marked", "Recommended", "Protected"],
             state="readonly",
@@ -108,6 +109,7 @@ class App:
         self.mode.trace_add("write", lambda *_: self.show() if not self.busy else None)
         frame = ttk.Frame(root)
         frame.pack(fill="both", expand=True, padx=10)
+        # Reserve space for actions even when the table needs to shrink.
         self.tree = ttk.Treeview(
             frame,
             columns=("check", "group", "recommend", "date", "size", "path"),
@@ -115,7 +117,7 @@ class App:
             selectmode="extended",
         )
         for col, title, width in [
-            ("check", "Delete?", 65),
+            ("check", "Mark", 65),
             ("group", "Group", 65),
             ("recommend", "Recommendation", 130),
             ("date", "Modified (local)", 150),
@@ -145,17 +147,17 @@ class App:
         self.tree.configure(yscrollcommand=y.set, xscrollcommand=x.set)
         self.tree.pack(fill="both", expand=True)
         bottom = ttk.Frame(root, padding=10)
-        bottom.pack(fill="x")
+        bottom.pack(fill="x", before=frame, side="bottom")
         for label, fn in [
             ("Open file", lambda: self.open(False)),
             ("Open folder", lambda: self.open(True)),
-            ("Mark delete", lambda: self.mark(True)),
+            ("Mark", lambda: self.mark(True)),
             ("Keep / unmark", lambda: self.mark(False)),
-            ("Review & recycle", self.delete),
+            ("Review marked", self.delete),
         ]:
-            ttk.Button(bottom, text=label, command=fn).pack(side="left", padx=3)
-        self.total = ttk.Label(root)
-        self.total.pack(fill="x", padx=10, pady=5)
+            ttk.Button(bottom, text=label, command=fn, width=-1).pack(side="left", padx=3)
+        self.total = ttk.Label(root, wraplength=560)
+        self.total.pack(fill="x", padx=10, pady=5, before=bottom, side="bottom")
         with connect() as c:
             row = c.execute("SELECT value FROM settings WHERE key='roots'").fetchone()
         with connect() as c:
@@ -338,7 +340,7 @@ class App:
                     else (
                         "Keep"
                         if p == keep
-                        else ("Hard link: skip" if s[5] > 1 else "Delete")
+                        else ("Hard link: skip" if s[5] > 1 else "Review")
                     )
                 )
                 if (
@@ -365,7 +367,7 @@ class App:
                     ),
                 )
         self.group_label.config(
-            text=f"{len(self.groups):,} groups | {len(self.rows):,} files"
+            text=f"{len(self.groups):,} {'group' if len(self.groups) == 1 else 'groups'} · {len(self.rows):,} files"
         )
         self.update_total()
 
@@ -399,9 +401,6 @@ class App:
             return
         self.marked = set(self.recommended)
         self.show()
-
-    def select_all(self):
-        self.recommend()
 
     def clear_marks(self):
         if not self.busy:
@@ -534,7 +533,7 @@ class App:
                     self.root.clipboard_append(self.rows[i][0]),
                 ),
             ),
-            ("Mark delete", lambda: self.mark(True)),
+            ("Mark", lambda: self.mark(True)),
             ("Unmark", lambda: self.mark(False)),
         ]:
             m.add_command(label=label, command=fn)

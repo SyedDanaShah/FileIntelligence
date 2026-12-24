@@ -27,6 +27,9 @@ function preferred(group) {
 function render(select = false) {
     const rows = el('rows');
     rows.replaceChildren();
+    const groups = result?.groups || [];
+    const count = groups.reduce((sum, group) => sum + group.length, 0);
+    el('counts').textContent = groups.length + (groups.length === 1 ? " group · " : " groups · ") + count + ' files';
     let bytes = 0;
     let potential = 0;
     el('protect').textContent = protectedRoots.has(folders.value) ? 'Unprotect folder' : 'Protect folder';
@@ -146,7 +149,7 @@ el('scan').onclick = async () => {
             return;
         }
         result = await response.json();
-        statusText(result.groups.length + ' duplicate groups · ' + result.count + ' files · ' +
+        statusText(result.count + ' files scanned · ' +
             result.skipped + ' skipped');
     } catch {
         statusText('Scan interrupted. Check your connection and retry.');

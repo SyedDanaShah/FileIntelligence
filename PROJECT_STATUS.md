@@ -14,7 +14,11 @@
 | Development Status | In development |
 | Release Status | No stable release |
 | Targets | Windows desktop and browser |
-| Last Updated | 23 December 2026 |
+| Last Updated | 24 December 2026 |
+
+## Side-by-side check · 24 December 2026
+
+Both apps launched on Windows. The owner reported different names and controls. The shared display name is File Intelligence. Desktop controls were checked at 600, 645 and 1100 pixels in virtual Tk. All 11 desktop tests passed. A simulated DOM test covered the web count, recommendations and clearing marks. Repeat the Windows split-screen check with the updated build. Use disposable folders for any desktop recycle checks.
 
 ## Step 2 and prototype implementation · 23 December 2026
 

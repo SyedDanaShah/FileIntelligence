@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 body{background:#eef1f4;color:#233445;font:14px "Segoe UI",Arial,sans-serif;margin:0}
-main{max-width:1180px;margin:auto;padding:18px}
+main{max-width:1180px;margin:auto;padding:10px}
 header,section,.bar,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 header{border-bottom:1px solid #b4c0cb;padding-bottom:10px}
 h1{font-size:20px;margin:0 auto 0 0}
@@ -16,8 +16,8 @@ button:disabled{opacity:.55;cursor:default}
 .sources{flex:1;min-width:0}
 .stack{align-self:end}
 option{padding:2px}
-.bar{margin:10px 0}
-.scroll{background:white;border:1px solid #b4c0cb;height:clamp(210px,40vh,520px);overflow:auto}
+.bar{margin:6px 0}
+.scroll{background:white;border:1px solid #b4c0cb;height:clamp(150px,calc(100dvh - 485px),520px);overflow:auto}
 table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
 th,td{border-right:1px solid #dce1e6;border-bottom:1px solid #e3e9ed;padding:7px 10px}
 th{position:sticky;top:0;background:#e2e8ee}
@@ -29,3 +29,12 @@ dialog{max-width:min(92vw,680px);border:1px solid #a9b4be;border-radius:5px;over
 dialog::backdrop{background:#14243966}
 #pick{display:grid;gap:8px}
 @media(max-width:600px){main{padding:10px}h1{width:100%;font-size:18px}button,select,input{padding:7px;font-size:14px}.bar{gap:5px}#query{min-width:0;width:40%}}
+
+#counts{margin-right:auto}
+@media(min-width:601px) and (max-width:900px){
+    body{font-size:13px}
+    p{margin:7px 0}
+    button,select,input{padding:4px 7px}
+    th,td{padding:6px}
+    .scroll{height:clamp(155px,calc(100dvh - 418px),520px)}
+}

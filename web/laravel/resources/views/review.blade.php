@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>FileIntelligence · Duplicate Cleaner</title>
+<title>File Intelligence</title>
 <link rel="stylesheet" href="/review.css">
 <script defer src="/review.js"></script>
 </head>
 <body>
 <main data-source="{{ $connected ? 'drive' : 'demo' }}">
 <header>
-<h1>FileIntelligence <span> / Duplicate Cleaner</span></h1>
+<h1>File Intelligence</h1>
 <strong>{{ $connected ? 'Google Drive' : 'Demo' }} · Read only</strong>
 @if ($connected)
 <form method="post" action="/disconnect">@csrf<button>Disconnect</button></form>
@@ -20,7 +20,7 @@
 @endif
 </header>
 @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif
-<p>{{ $connected ? 'Add up to eight accessible Google Drive folder links or IDs. Start with small folders.' : 'Try Scan with Work and Backup selected. These folders contain three sample files.' }}</p>
+<p>{{ $connected ? 'Add up to eight accessible Google Drive folder links or IDs. Start with small folders.' : 'Work and Backup contain three sample files.' }}</p>
 <section>
 <div class="sources">
 <label for="folders">Scan folders</label>
@@ -36,15 +36,18 @@
 <button class="primary" id="scan">Scan</button>
 </div>
 </section>
-<p role="status" id="status">All listed folders will be scanned. Highlight one to protect it or change your preference.</p>
+<p role="status" id="status">Scan compares all listed folders. Highlight one to protect it.</p>
 <div class="bar">
-<button id="protect">Protect folder</button>
+<span id="counts">0 groups · 0 files</span>
 <select id="priority" aria-label="Keep preference">
 <option>Protected first / latest</option><option>Latest modified</option>
 <option>Oldest modified</option><option>Prefer selected folder</option>
 </select>
-<button id="recommend">Select all recommended</button>
-<button id="clear">Deselect all</button>
+</div>
+<div class="bar">
+<button id="recommend">Select recommended</button>
+<button id="clear">Clear marks</button>
+<button id="protect">Protect folder</button>
 </div>
 <div class="bar">
 <label for="query">Search / extension</label><input type="search" id="query">

@@ -2,6 +2,8 @@
 
 Start with disposable data. The desktop application can send files to the operating system's trash after confirmation. The web application has no write or trash endpoint. Each runs independently.
 
+Both apps display **File Intelligence**. **Review marked** opens a preview. Desktop offers a separate confirmation for recycling. Web remains read-only.
+
 ## Python desktop on Windows
 
 From the repository root in Command Prompt, with Python 3 and Tkinter installed, run the following.
@@ -17,8 +19,8 @@ python -m venv .venv
 V3 keeps the existing inventory, saved folders, protected roots and logs in `%LOCALAPPDATA%\PersonalDuplicateCleaner`. Close other copies of the cleaner. Check the folder list on startup. Remove old entries from the list before the sample run. Removing a folder from the list leaves the folder on disk.
 
 1. Create two new test folders, Work and Backup. Put A.txt and C.txt under Work, and B.txt under Backup/Archive. Use the [sample contents](WORKFLOW_COMPARISON.md#first-repeatable-comparison).
-2. Add Work and Backup. Click **Scan / resume**. All listed folders participate in a single scan. Expect A and B together, with C excluded. Scanning again reuses matching cached hashes.
-3. Use **Protect folder** to choose Backup. Click **Select all recommended**. Only A should be marked. Review the full paths, including any rows hidden by filters. Choose **Deselect all** to finish without changing files.
+2. Add Work and Backup. Click **Scan**. All listed folders participate in a single scan. Expect A and B together, with C excluded. Scanning again reuses matching cached hashes.
+3. Use **Protect folder** to choose Backup. Click **Select recommended**. Only A should be marked. Review the full paths, including any rows hidden by filters. Choose **Clear marks** to finish without changing files.
 4. For a separate Windows recovery test, use only disposable copies on the intended drive. Confirm the retained copy before recycling, check the log and restore the discarded copy from the Recycle Bin. Stop if the drive has no working recovery path. Do not empty the bin for this test.
 
 The app skips hard-linked targets and rechecks the file signature, digest and contents against a distinct retained file. It does not fall back to permanent deletion. Windows requires the modern Send2Trash adapter with pywin32. Recycle behavior depends on the volume. Keep intentional backups even when bytes match.
@@ -39,7 +41,7 @@ php artisan serve --no-reload
 Generate the key only on first setup. For later runs start the server from the same directory. Open [the local application](http://127.0.0.1:8000). Keep it on loopback for testing. No database, Node build, Google credentials or hosting subscription is needed for demo mode.
 
 1. Leave Work and Backup listed. Click **Scan**. The expected pair is Work/A.txt and Backup/Archive/B.txt.
-2. Select **Select all recommended**, then **Review marked**. The older B.txt appears. Close the dialog.
+2. Select **Select recommended**, then **Review marked**. The older B.txt appears. Close the dialog.
 3. Highlight Backup, protect it and select the recommendations again. A.txt now appears instead. The review dialog is a preview only. Web protection and marks last for the page lifetime.
 4. Remove Backup from the list and scan again. Expect zero groups. Add Backup again to repeat the exercise.
 
