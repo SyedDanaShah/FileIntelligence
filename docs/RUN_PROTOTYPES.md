@@ -2,6 +2,14 @@
 
 Selection is for review only. Neither interface offers deletion. The first row of each group is the recommended keeper. The header checkbox selects or clears all visible rows. Click the magnifier to show search and filters. Open File requires exactly one selection. Close exits the desktop window or closes the web view without stopping PHP.
 
+## Add folder and restore lists
+
+1. Choose Add folder → This Computer. Select a disposable folder on a local or external drive. For Google Drive for desktop choose its mounted path here too. Python opens the system picker. Laravel offers Browse in supporting browsers or a full Windows path field. Paste a full path such as `G:\My Drive\Test` for the closest comparison. Browser-selected handles show a name, not an absolute path. Typed paths are not checked for existence in the browser.
+2. Try a drive root such as `E:\`. Use the path field when the browser blocks root selection. Test duplicate handling with the same input method. Browser handles and typed paths are separate identifiers. Python skips common Windows system folders when walking a whole volume and reports access errors. Local web scans are pending.
+3. Add a Google Drive folder URL or ID. This saves a reference without checking permissions. Use the source dropdown to switch back. Python direct Drive scans are pending. Laravel requires an authorized account. OneDrive and Dropbox are placeholders.
+4. Reopen both apps and verify each list. SQLite and browser site data are independent. Use the same browser profile, host and port. Paths and IDs remain on this browser even on disconnect. Clear site data on a shared device. Permissions may need renewal. No source lists sync between apps.
+5. Remove a sample entry and reopen to confirm it stays removed. In the web demo, switch back to Demo before following the sample exercise.
+
 ## Python desktop on Windows
 
 From the repository root in Command Prompt, with Python 3 and Tkinter installed, run the following.

@@ -19,6 +19,10 @@ The two applications answer the same question. Which files appear to be copies, 
 
 See [project status](../PROJECT_STATUS.md) for evidence and [setup](RUN_PROTOTYPES.md) for the acceptance test.
 
+## Folder selection
+
+Both pickers separate local folders from Drive API references. Each stores its own lists. Local web entries and desktop Drive API entries can be saved but cannot yet be scanned. [Acceptance checks](RUN_PROTOTYPES.md#add-folder-and-restore-lists)
+
 ## Scope
 
 Google Drive is the first web integration. OneDrive and Dropbox are possible later additions. Hosting, web database, production authentication and background worker setup remain open. The first exercise needs no file uploads, PDF editor, desktop agent or cross-device sync.

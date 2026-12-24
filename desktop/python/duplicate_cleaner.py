@@ -61,8 +61,10 @@ def scan(roots, stop, emit):
                         if (
                             not os.path.islink(q)
                             and not getattr(os.lstat(q), "st_file_attributes", 0) & 1024
-                            and d.lower()
-                            not in ("$recycle.bin", "system volume information")
+                            and d.lower() not in ("$recycle.bin", "system volume information")
+                            and not (os.path.dirname(folder) == folder and d.lower() in {
+                                "windows", "program files", "program files (x86)", "programdata", "recovery"
+                            })
                         ):
                             safe.append(d)
                     except OSError as e:

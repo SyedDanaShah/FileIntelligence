@@ -16,6 +16,12 @@
 | Targets | Windows desktop and browser |
 | Last Updated | 24 December 2026 |
 
+## Add folder · 24 December 2026
+
+Each app remembers independent lists for This Computer and Google Drive. OneDrive and Dropbox are future sources. Both accept Drive links or IDs. Desktop scans only local paths. Laravel scans demo data or authorized Drive metadata. Scan remains disabled for unsupported modes. See [source tests](docs/RUN_PROTOTYPES.md).
+
+Passed the existing 11 desktop tests plus virtual Tk checks with mocked folder selection and simulated browser DOM checks for path input, duplicate handling, list restoration and switching. Native Windows picker, browser handle persistence, real Drive and external volume checks pending. Next review Remove folder before implementing additional scan backends.
+
 ## Shared interface revision · 24 December 2026
 
 This revision supersedes earlier notes about protection and recycling controls. Both apps select recommended keepers and display them first. The header checkbox controls visible rows. Selection cannot trigger deletion. The earlier recycling module remains separate. Browser Stop aborts the client request only. Web log history is disabled and Bin links to Drive trash only when connected. Backend functionality is deferred.

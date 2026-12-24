@@ -82,7 +82,7 @@ function render() {
     const ids = new Set(visible.map(item => item.file.id));
     for (const id of marked) if (!ids.has(id)) marked.delete(id);
     el('counts').textContent = groups.length + (groups.length === 1 ? ' group · ' : ' groups · ') + visible.length + ' files shown';
-    el('scan').disabled = !!pending || !folders.length;
+    el('scan').disabled = !!pending || !folders.length || !canScan();
     el('empty').hidden = !!visible.length;
     el('empty').textContent = !result ? 'Run a scan to compare your folders.'
         : groups.length ? 'No rows match the filter.' : 'No comparable duplicates found.';
@@ -114,7 +114,7 @@ el('search').onclick = () => {
 };
 el('open').onclick = () => {
     const {file} = visible.find(item => marked.has(item.file.id));
-    if (drive) window.open('https://drive.google.com/open?id=' + encodeURIComponent(file.id), '_blank', 'noopener');
+    if (source.value === 'drive') window.open('https://drive.google.com/open?id=' + encodeURIComponent(file.id), '_blank', 'noopener');
     else {
         el('filename').textContent = file.path;
         el('preview').showModal();
@@ -128,41 +128,113 @@ el('close').onclick = () => {
     document.querySelector('main').hidden = true;
     el('closed').hidden = false;
 };
-el('add').onclick = () => el('picker').showModal();
+const source = el('source');
+const storageKey = 'file-intelligence.folders.v1';
+const lists = {demo: ['Work','Backup'], local: [], drive: []};
+const hints = {
+    demo: 'Scan compares the sample folders.',
+    local: 'Saved on this browser. Local scanning is not connected yet.',
+    drive: drive ? 'Scan compares the listed Google Drive folders.' : 'Folders saved. Connect Google Drive to scan.'
+};
+const canScan = () => (!drive && source.value === 'demo') || (source.value === 'drive' && drive);
+let storageAvailable = true;
+try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved) {
+        for (const key of Object.keys(lists)) {
+            if (Array.isArray(saved[key]) && saved[key].every(v => typeof v === 'string')) lists[key] = saved[key];
+        }
+    }
+    source.value = saved?.active === 'local' ? 'local' : drive ? 'drive' : saved?.active || 'demo';
+    if (!source.value) source.value = drive ? 'drive' : 'demo';
+} catch {
+    storageAvailable = false;
+    source.value = drive ? 'drive' : 'demo';
+}
+
+function displayList(index = 0) {
+    el("sourceLabel").textContent = source.selectedOptions[0].textContent + " · Read only";
+    folders.replaceChildren();
+    lists[source.value].forEach((path, i) => folders.add(new Option(path, path, false, i === index)));
+    reset();
+    if (storageAvailable) {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({...lists, active: source.value}));
+        } catch {
+            storageAvailable = false;
+        }
+    }
+    statusText(hints[source.value] + (storageAvailable ? '' : ' Browser storage unavailable. Changes are temporary.'));
+    el('bin').disabled = source.value !== 'drive' || !drive;
+}
+source.onchange = () => displayList();
+el('add').onclick = () => {
+    el('entry').hidden = true;
+    el('picker').showModal();
+};
 el('cancel').onclick = () => el('picker').close();
+let choice;
+for (const button of document.querySelectorAll('[data-pick]')) {
+    button.onclick = () => {
+        choice = button.dataset.pick;
+        el('entry').hidden = false;
+        el('browse').hidden = choice !== 'local' || !window.showDirectoryPicker;
+        el('folder').value = '';
+        el('folder').setCustomValidity('');
+        el('folder').hidden = choice === 'demo';
+        el('sample').hidden = choice !== 'demo';
+        el('hint').textContent = {
+            local: 'Paste a Windows folder path from File Explorer, including a drive root such as D:\\. Saved for local scanning later.',
+            drive: 'Enter a Google Drive folder link or ID. For Drive for desktop use This Computer.',
+            demo: 'Choose a sample folder.'
+        }[choice];
+        el(choice === 'demo' ? 'sample' : 'folder').focus();
+    };
+}
+el('folder').oninput = () => el('folder').setCustomValidity('');
 el('pick').onsubmit = event => {
     event.preventDefault();
+    if (el('entry').hidden) return;
     const field = el('folder');
-    const input = field.value.trim();
-    const match = input.match(/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)(?:[?#].*)?$/);
-    const id = match ? match[1] : input;
-    if (!/^[\w-]{1,200}$/.test(id) || roots().includes(id) || folders.length >= 8) {
-        field.setCustomValidity('Enter a different folder ID or link. Limit of eight folders.');
-        field.reportValidity();
-        return;
+    const invalid = msg => { field.setCustomValidity(msg); field.reportValidity(); };
+    let path = choice === 'demo' ? el('sample').value : field.value.trim();
+    if (choice === 'drive') {
+        const match = path.match(/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)\/?(?:[?#].*)?$/);
+        if (match) path = match[1];
+        if (!/^[\w-]{1,200}$/.test(path)) return invalid('Enter a Google Drive folder link or ID.');
     }
-    folders.add(new Option(id, id, false, true));
+    if (choice === 'local') {
+        path = path.replace(/^"(.*)"$/, '$1').replaceAll('/', '\\');
+        if (!/^[a-z]:\\/i.test(path) || /[<>:"|?*]/.test(path.slice(2)) ||
+            path.split('\\').some(s => s === '.' || s === '..')) return invalid('Use a full Windows path beginning with a drive letter.');
+        path = path[0].toUpperCase() + ':\\' + path.slice(3).split('\\').filter(Boolean).join('\\');
+    }
+    const list = lists[choice];
+    const index = list.findIndex(v => choice === 'local' ? v.toLowerCase() === path.toLowerCase() : v === path);
+    if (index < 0) {
+        if (choice === 'drive' && list.length >= 8) return invalid('Limit of eight Drive folders.');
+        list.push(path);
+    }
+    source.value = choice;
+    displayList(index < 0 ? list.length - 1 : index);
+    if (index >= 0) statusText('Folder already listed.');
     el('picker').close();
-    reset();
-};
-el('folder').oninput = event => event.target.setCustomValidity('');
-el('picker').onclose = () => {
-    el('folder').setCustomValidity('');
-    el('pick').reset();
 };
 el('remove').onclick = () => {
     if (folders.selectedIndex < 0) return;
-
-    folders.remove(folders.selectedIndex);
-    if (folders.length) folders.selectedIndex = 0;
-    reset();
+    if (source.value === 'local' && folders.value.startsWith('Folder · ')) {
+        handleRecord(folders.value, null).catch(() => statusText('Clear site data to remove the saved browser handle.'));
+    }
+    lists[source.value].splice(folders.selectedIndex, 1);
+    displayList();
 };
 el('scan').onclick = async () => {
+    if (!canScan() || pending || !folders.length) return;
     reset();
     pending = new AbortController();
     el('stop').disabled = false;
     el('progress').removeAttribute('value');
-    const controls = ['add', 'remove', 'scan'];
+    const controls = ['add', 'remove', 'scan', 'source'];
     controls.forEach(id => el(id).disabled = true);
     statusText('Comparing file metadata…');
     try {
@@ -190,4 +262,52 @@ el('scan').onclick = async () => {
         render();
     }
 };
-render();
+displayList();
+// Store the browser's read-only directory handle locally. Never send it to PHP.
+function directoryStore() {
+    return new Promise((resolve, reject) => {
+        const open = indexedDB.open('file-intelligence', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('folders');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => resolve(open.result);
+    });
+}
+async function handleRecord(key, handle) {
+    const db = await directoryStore();
+    try {
+        return await new Promise((resolve, reject) => {
+            const tx = db.transaction('folders', handle === undefined ? 'readonly' : 'readwrite');
+            const store = tx.objectStore('folders');
+            const request = handle === undefined ? store.get(key) : handle ? store.put(handle, key) : store.delete(key);
+            tx.oncomplete = () => resolve(request.result);
+            tx.onabort = () => reject(tx.error);
+        });
+    } finally {
+        db.close();
+    }
+}
+el('browse').onclick = async () => {
+    try {
+        const handle = await window.showDirectoryPicker({mode:'read'});
+        const base = 'Folder · ' + handle.name;
+        let label = base;
+        for (const key of lists.local.filter(k => k.startsWith('Folder · '))) {
+            const old = await handleRecord(key);
+            if (old && await handle.isSameEntry(old)) {
+                source.value = 'local';
+                displayList(lists.local.indexOf(key));
+                statusText('Folder already listed.');
+                el('picker').close();
+                return;
+            }
+        }
+        for (let i = 2; lists.local.includes(label); i++) label = base + ' (' + i + ')';
+        await handleRecord(label, handle);
+        lists.local.push(label);
+        source.value = 'local';
+        displayList(lists.local.length - 1);
+        el('picker').close();
+    } catch (error) {
+        if (error.name !== 'AbortError') statusText('Browser picker unavailable. Paste a Windows folder path.');
+    }
+};

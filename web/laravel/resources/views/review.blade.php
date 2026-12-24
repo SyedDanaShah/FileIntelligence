@@ -12,7 +12,7 @@
 <main data-source="{{ $connected ? 'drive' : 'demo' }}">
 <header>
 <h1>File Intelligence</h1>
-<strong>{{ $connected ? 'Google Drive' : 'Demo' }} · Read only</strong>
+<strong id="sourceLabel">{{ $connected ? 'Google Drive' : 'Demo' }} · Read only</strong>
 @if ($connected)
 <form method="post" action="/disconnect">@csrf<button>Disconnect</button></form>
 @elseif ($configured)
@@ -28,9 +28,7 @@
 <button id="stop" disabled>Stop</button>
 </div>
 <select class="sources" id="folders" size="4" aria-label="Scan folders">
-@unless($connected)
-<option selected>Work</option><option>Backup</option>
-@endunless
+
 </select>
 </section>
 <p role="status" id="status">Scan compares all listed folders.</p>
@@ -43,6 +41,12 @@
 </div>
 <div class="bar">
 <span id="counts"></span>
+<select id="source" aria-label="Folder source">
+<option value="local">This Computer</option><option value="drive">Google Drive</option>
+@unless($connected)
+<option value="demo">Demo</option>
+@endunless
+</select>
 <button id="search" aria-label="Search and filter" aria-expanded="false" aria-controls="filters">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
 </button>
@@ -64,14 +68,24 @@
 <footer><button id="open" disabled>Open File</button><button id="close">Close</button><output id="total"></output></footer>
 <dialog id="preview"><h2 id="filename"></h2><pre>abc</pre><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="picker"><form id="pick">
-<label for="folder">{{ $connected ? 'Google Drive folder link or ID' : 'Sample folder' }}</label>
-@if ($connected)
-<input id="folder" required maxlength="1024">
-@else
-<select id="folder"><option>Work</option><option>Backup</option></select>
-@endif
-<button>Add</button><button type="button" id="cancel">Cancel</button>
-</form></dialog>
+<h2>Add folder</h2>
+<div class="stack">
+<button type="button" data-pick="local">This Computer</button>
+<button type="button" data-pick="drive">Google Drive</button>
+<button type="button" disabled>OneDrive (coming later)</button>
+<button type="button" disabled>Dropbox (coming later)</button>
+@unless($connected)
+<button type="button" data-pick="demo">Demo</button>
+@endunless
+</div>
+<div id="entry" hidden>
+<p id="hint"></p>
+<button id="browse" type="button" hidden>Browse…</button>
+<input id="folder" aria-labelledby="hint" maxlength="1024">
+<select id="sample" aria-labelledby="hint"><option>Work</option><option>Backup</option></select>
+<button>Add</button>
+</div>
+<button type="button" id="cancel">Cancel</button></form></dialog>
 </main>
 <p id="closed" hidden>File Intelligence closed. <a href="/">Reopen</a></p>
 </body>
