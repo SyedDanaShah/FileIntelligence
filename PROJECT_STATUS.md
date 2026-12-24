@@ -16,6 +16,14 @@
 | Targets | Windows desktop and browser |
 | Last Updated | 24 December 2026 |
 
+## Local scans · 24 December 2026
+
+Both applications now scan real local folders. Use Add folder → This Computer in each app. The source filter, web demo and sample roots are removed. Google Drive API and mixed-provider scans are deferred. See [local checks](docs/RUN_PROTOTYPES.md).
+
+Passed 11 desktop unit tests and a virtual Tk scan. Chromium with simulated picker handles and real Laravel verified persistence, same-size nonmatches, multi-chunk hashing and Stop. Next verify native Windows selection, permissions, external media and identical results on the same laptop. Keep live tests read-only.
+
+## Earlier checkpoints
+
 ## Add folder · 24 December 2026
 
 Each app remembers independent lists for This Computer and Google Drive. OneDrive and Dropbox are future sources. Both accept Drive links or IDs. Desktop scans only local paths. Laravel scans demo data or authorized Drive metadata. Scan remains disabled for unsupported modes. See [source tests](docs/RUN_PROTOTYPES.md).

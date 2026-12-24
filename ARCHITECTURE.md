@@ -2,13 +2,15 @@
 
 ## Prototype implementation
 
-The [code comparison](docs/WORKFLOW_COMPARISON.md) maps the current modules. The desktop prototype uses Tkinter and SQLite. The Laravel prototype uses Blade, JavaScript, encrypted file sessions and read-only Google Drive metadata. It runs independently of Python. Keep the V3 layout for this comparison. The desktop shell, CustomTkinter, accounts and expanded persistence described later are longer-term proposals.
+The [code comparison](docs/WORKFLOW_COMPARISON.md) maps the current modules. The desktop prototype uses Tkinter and SQLite. The Laravel prototype uses Blade, JavaScript, browser directory handles and PHP SHA-256 on loopback. It runs independently of Python. Keep the V3 layout for this comparison. The desktop shell, CustomTkinter, accounts and expanded persistence described later are longer-term proposals.
 
 ## Two applications in one repository
 
-The agreed design keeps a Python desktop application for local and removable storage and a Laravel web application for authorized cloud storage. Each owns its dependencies, runtime and tests. They share documentation, terminology and test scenarios. Neither application requires the other to run.
+The agreed design keeps a Python desktop application for local and removable storage and a Laravel web application for local comparisons and eventually authorized cloud storage. Each owns its dependencies, runtime and tests. They share documentation, terminology and test scenarios. Neither application requires the other to run.
 
-The web application will accept a folder selection through a browser, check authorization, request metadata from Google Drive and group candidates for review. Keep provider-specific calls separate from comparison logic. The first scan is read-only. No hosting service, database or permanent storage of user files has been selected.
+Chrome enumerates files and sends sizes to PHP. PHP selects nonempty repeated sizes, hashes blocks with authenticated state and groups results by size and digest. Browser handles remain in IndexedDB. Bind only to 127.0.0.1. Do not publish these routes or forward their port.
+
+In a future cloud phase the web application will accept a folder selection through a browser, check authorization, request metadata from Google Drive and group candidates for review. Keep provider-specific calls separate from comparison logic. The first scan is read-only. No hosting service, database or permanent storage of user files has been selected.
 
 The desktop sections below describe the Python design. References to deferred cloud integration apply to desktop features. Web development can proceed independently. See the [paired workflow](docs/WORKFLOW_COMPARISON.md).
 

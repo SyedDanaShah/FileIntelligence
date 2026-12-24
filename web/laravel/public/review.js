@@ -3,7 +3,7 @@ const el = id => document.getElementById(id);
 const folders = el('folders');
 const marked = new Set();
 
-const roots = () => Array.from(folders.options, o => o.value);
+
 const statusText = text => el('status').textContent = text;
 let result = null;
 
@@ -24,7 +24,7 @@ function preferred(group) {
     return group[0];
 }
 
-const drive = document.querySelector('main').dataset.source === 'drive';
+
 let pending = null;
 let visible = [];
 function updateSelection() {
@@ -82,7 +82,7 @@ function render() {
     const ids = new Set(visible.map(item => item.file.id));
     for (const id of marked) if (!ids.has(id)) marked.delete(id);
     el('counts').textContent = groups.length + (groups.length === 1 ? ' group · ' : ' groups · ') + visible.length + ' files shown';
-    el('scan').disabled = !!pending || !folders.length || !canScan();
+    el('scan').disabled = !!pending || !folders.length;
     el('empty').hidden = !!visible.length;
     el('empty').textContent = !result ? 'Run a scan to compare your folders.'
         : groups.length ? 'No rows match the filter.' : 'No comparable duplicates found.';
@@ -112,158 +112,6 @@ el('search').onclick = () => {
         render();
     }
 };
-el('open').onclick = () => {
-    const {file} = visible.find(item => marked.has(item.file.id));
-    if (source.value === 'drive') window.open('https://drive.google.com/open?id=' + encodeURIComponent(file.id), '_blank', 'noopener');
-    else {
-        el('filename').textContent = file.path;
-        el('preview').showModal();
-    }
-};
-el('bin').disabled = !drive;
-el('bin').onclick = () => window.open('https://drive.google.com/drive/trash', '_blank', 'noopener');
-el('stop').onclick = () => pending?.abort();
-el('close').onclick = () => {
-    pending?.abort();
-    document.querySelector('main').hidden = true;
-    el('closed').hidden = false;
-};
-const source = el('source');
-const storageKey = 'file-intelligence.folders.v1';
-const lists = {demo: ['Work','Backup'], local: [], drive: []};
-const hints = {
-    demo: 'Scan compares the sample folders.',
-    local: 'Saved on this browser. Local scanning is not connected yet.',
-    drive: drive ? 'Scan compares the listed Google Drive folders.' : 'Folders saved. Connect Google Drive to scan.'
-};
-const canScan = () => (!drive && source.value === 'demo') || (source.value === 'drive' && drive);
-let storageAvailable = true;
-try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved) {
-        for (const key of Object.keys(lists)) {
-            if (Array.isArray(saved[key]) && saved[key].every(v => typeof v === 'string')) lists[key] = saved[key];
-        }
-    }
-    source.value = saved?.active === 'local' ? 'local' : drive ? 'drive' : saved?.active || 'demo';
-    if (!source.value) source.value = drive ? 'drive' : 'demo';
-} catch {
-    storageAvailable = false;
-    source.value = drive ? 'drive' : 'demo';
-}
-
-function displayList(index = 0) {
-    el("sourceLabel").textContent = source.selectedOptions[0].textContent + " · Read only";
-    folders.replaceChildren();
-    lists[source.value].forEach((path, i) => folders.add(new Option(path, path, false, i === index)));
-    reset();
-    if (storageAvailable) {
-        try {
-            localStorage.setItem(storageKey, JSON.stringify({...lists, active: source.value}));
-        } catch {
-            storageAvailable = false;
-        }
-    }
-    statusText(hints[source.value] + (storageAvailable ? '' : ' Browser storage unavailable. Changes are temporary.'));
-    el('bin').disabled = source.value !== 'drive' || !drive;
-}
-source.onchange = () => displayList();
-el('add').onclick = () => {
-    el('entry').hidden = true;
-    el('picker').showModal();
-};
-el('cancel').onclick = () => el('picker').close();
-let choice;
-for (const button of document.querySelectorAll('[data-pick]')) {
-    button.onclick = () => {
-        choice = button.dataset.pick;
-        el('entry').hidden = false;
-        el('browse').hidden = choice !== 'local' || !window.showDirectoryPicker;
-        el('folder').value = '';
-        el('folder').setCustomValidity('');
-        el('folder').hidden = choice === 'demo';
-        el('sample').hidden = choice !== 'demo';
-        el('hint').textContent = {
-            local: 'Paste a Windows folder path from File Explorer, including a drive root such as D:\\. Saved for local scanning later.',
-            drive: 'Enter a Google Drive folder link or ID. For Drive for desktop use This Computer.',
-            demo: 'Choose a sample folder.'
-        }[choice];
-        el(choice === 'demo' ? 'sample' : 'folder').focus();
-    };
-}
-el('folder').oninput = () => el('folder').setCustomValidity('');
-el('pick').onsubmit = event => {
-    event.preventDefault();
-    if (el('entry').hidden) return;
-    const field = el('folder');
-    const invalid = msg => { field.setCustomValidity(msg); field.reportValidity(); };
-    let path = choice === 'demo' ? el('sample').value : field.value.trim();
-    if (choice === 'drive') {
-        const match = path.match(/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)\/?(?:[?#].*)?$/);
-        if (match) path = match[1];
-        if (!/^[\w-]{1,200}$/.test(path)) return invalid('Enter a Google Drive folder link or ID.');
-    }
-    if (choice === 'local') {
-        path = path.replace(/^"(.*)"$/, '$1').replaceAll('/', '\\');
-        if (!/^[a-z]:\\/i.test(path) || /[<>:"|?*]/.test(path.slice(2)) ||
-            path.split('\\').some(s => s === '.' || s === '..')) return invalid('Use a full Windows path beginning with a drive letter.');
-        path = path[0].toUpperCase() + ':\\' + path.slice(3).split('\\').filter(Boolean).join('\\');
-    }
-    const list = lists[choice];
-    const index = list.findIndex(v => choice === 'local' ? v.toLowerCase() === path.toLowerCase() : v === path);
-    if (index < 0) {
-        if (choice === 'drive' && list.length >= 8) return invalid('Limit of eight Drive folders.');
-        list.push(path);
-    }
-    source.value = choice;
-    displayList(index < 0 ? list.length - 1 : index);
-    if (index >= 0) statusText('Folder already listed.');
-    el('picker').close();
-};
-el('remove').onclick = () => {
-    if (folders.selectedIndex < 0) return;
-    if (source.value === 'local' && folders.value.startsWith('Folder · ')) {
-        handleRecord(folders.value, null).catch(() => statusText('Clear site data to remove the saved browser handle.'));
-    }
-    lists[source.value].splice(folders.selectedIndex, 1);
-    displayList();
-};
-el('scan').onclick = async () => {
-    if (!canScan() || pending || !folders.length) return;
-    reset();
-    pending = new AbortController();
-    el('stop').disabled = false;
-    el('progress').removeAttribute('value');
-    const controls = ['add', 'remove', 'scan', 'source'];
-    controls.forEach(id => el(id).disabled = true);
-    statusText('Comparing file metadata…');
-    try {
-        const response = await fetch('/scan', {
-            method: 'POST', signal: pending.signal,
-            headers: {'Content-Type': 'application/json', 'Accept': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content},
-            body: JSON.stringify({roots: roots(), source: document.querySelector('main').dataset.source})
-        });
-        if (!response.ok) {
-            statusText([401,419].includes(response.status) ? 'Session expired. Reload and reconnect.'
-                : 'Scan incomplete. Check access or try smaller folders.');
-            return;
-        }
-        result = await response.json();
-        statusText(result.count + ' files scanned · ' +
-            result.skipped + ' skipped');
-    } catch {
-        statusText(pending.signal.aborted ? 'Stopped waiting for scan results.' : 'Scan interrupted. Check your connection and retry.');
-    } finally {
-        pending = null;
-        el('stop').disabled = true;
-        el('progress').value = result ? 100 : 0;
-        controls.forEach(id => el(id).disabled = false);
-        render();
-    }
-};
-displayList();
-// Store the browser's read-only directory handle locally. Never send it to PHP.
 function directoryStore() {
     return new Promise((resolve, reject) => {
         const open = indexedDB.open('file-intelligence', 1);
@@ -286,28 +134,225 @@ async function handleRecord(key, handle) {
         db.close();
     }
 }
-el('browse').onclick = async () => {
+
+const handles = new Map();
+const entries = new Map();
+const local = location.hostname === '127.0.0.1';
+const key = 'file-intelligence.folders.v1';
+
+function showFolders(selected) {
+    folders.replaceChildren();
+    for (const label of handles.keys()) {
+        folders.add(new Option(label.replace(/^Folder · /, ''), label, false, selected === label));
+    }
+    if (folders.length && folders.selectedIndex < 0) folders.selectedIndex = 0;
+    entries.clear();
+    reset();
+    statusText(folders.length ? 'Scan compares all listed folders on this computer.' : 'Add a local folder to start.');
+}
+
+async function restore() {
+    el('add').disabled = true;
+    try {
+        const saved = JSON.parse(localStorage.getItem(key)) || {};
+        for (const label of saved.local || []) {
+            const handle = await handleRecord(label);
+            if (handle) handles.set(label, handle);
+        }
+        showFolders();
+        if (handles.size !== (saved.local || []).length) statusText('Re-select previously typed paths using This Computer.');
+    } catch {
+        showFolders();
+        statusText('Could not restore folders. Check site storage permissions.');
+    } finally {
+        el('add').disabled = false;
+    }
+}
+
+function saveList() {
+    const saved = JSON.parse(localStorage.getItem(key)) || {};
+    localStorage.setItem(key, JSON.stringify({local: [...handles.keys()], drive: saved.drive || []}));
+}
+
+el('add').onclick = () => el('picker').showModal();
+el('cancel').onclick = () => el('picker').close();
+el('local').onclick = async () => {
+    el('picker').close();
+    if (!local || !window.showDirectoryPicker) {
+        return statusText('Use Chrome or Edge at http://127.0.0.1:8000 to choose a folder.');
+    }
     try {
         const handle = await window.showDirectoryPicker({mode:'read'});
-        const base = 'Folder · ' + handle.name;
-        let label = base;
-        for (const key of lists.local.filter(k => k.startsWith('Folder · '))) {
-            const old = await handleRecord(key);
-            if (old && await handle.isSameEntry(old)) {
-                source.value = 'local';
-                displayList(lists.local.indexOf(key));
-                statusText('Folder already listed.');
-                el('picker').close();
-                return;
+        for (const [label, old] of handles) {
+            if (await old.isSameEntry(handle)) {
+                folders.value = label;
+                return statusText('Folder already listed.');
+            }
+            if (await old.resolve(handle) || await handle.resolve(old)) {
+                return statusText('Folders overlap. Keep just the parent or choose separate folders.');
             }
         }
-        for (let i = 2; lists.local.includes(label); i++) label = base + ' (' + i + ')';
-        await handleRecord(label, handle);
-        lists.local.push(label);
-        source.value = 'local';
-        displayList(lists.local.length - 1);
-        el('picker').close();
+        const base = 'Folder · ' + handle.name;
+        let label = base;
+        for (let i = 2; handles.has(label); i++) label = base + ' (' + i + ')';
+        handles.set(label, handle);
+        showFolders(label);
+        try {
+            await handleRecord(label, handle);
+            saveList();
+        } catch {
+            statusText('Added for this session only. Browser storage unavailable.');
+        }
     } catch (error) {
-        if (error.name !== 'AbortError') statusText('Browser picker unavailable. Paste a Windows folder path.');
+        statusText(error.name === 'AbortError' ? 'No folder added. Try a permitted subfolder.' : 'Folder access failed.');
     }
 };
+el('remove').onclick = async () => {
+    const label = folders.value;
+    if (!label || pending) return;
+    handles.delete(label);
+    showFolders();
+    try {
+        saveList();
+        await handleRecord(label, null);
+    } catch {
+        statusText('Could not clear stored selection. Check browser storage.');
+    }
+};
+el('open').onclick = async () => {
+    const entry = entries.get([...marked][0]);
+    if (!entry) return;
+    try {
+        const file = await entry.handle.getFile();
+        el('filename').textContent = entry.path;
+        const preview = el('contents');
+        preview.textContent = file.type.startsWith('text/') || /\.(txt|csv|md|log|json)$/i.test(file.name)
+            ? await file.slice(0, 65536).text()
+            : 'Preview unavailable for this file type. Open it in File Explorer.';
+        el('preview').showModal();
+    } catch { statusText('File unavailable. Reconnect and rescan.'); }
+};
+el('stop').onclick = () => pending?.abort();
+el('close').onclick = () => {
+    pending?.abort();
+    document.querySelector('main').hidden = true;
+    el('closed').hidden = false;
+};
+
+async function post(route, body, signal, headers = {}) {
+    if (!local) throw new Error('Use the local server at 127.0.0.1.');
+    const response = await fetch(route, {
+        method: 'POST', signal, redirect: 'error', mode: 'same-origin',
+        headers: {'Accept':'application/json', 'Content-Type':'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, ...headers},
+        body: body instanceof Blob ? body : JSON.stringify(body)
+    });
+    if (!response.ok) throw new Error('Local PHP scan failed (' + response.status + '). Reload and retry with smaller folders.');
+    return response.json();
+}
+
+async function inventory(folder, root, path, stats, signal) {
+    const system = new Set(['$recycle.bin', 'system volume information']);
+    try {
+        for await (const child of folder.values()) {
+            signal.throwIfAborted();
+            const full = path + '/' + child.name;
+            if (child.kind === 'directory') {
+                if (!system.has(child.name.toLowerCase())) await inventory(child, root, full, stats, signal);
+                continue;
+            }
+            try {
+                const file = await child.getFile();
+                entries.set(entries.size, {handle: child, root, path: full, size: file.size, modified: file.lastModified});
+                if (entries.size % 100 === 0) statusText('Listing ' + entries.size + ' files…');
+            } catch { stats.skipped++; }
+        }
+    } catch (error) {
+        signal.throwIfAborted();
+        if (!(error instanceof DOMException)) throw error;
+        stats.skipped++;
+    }
+}
+
+async function digest(entry, signal) {
+    const file = await entry.handle.getFile();
+    if (file.size !== entry.size || file.lastModified !== entry.modified) return null;
+    let state = '';
+    const block = 1024 * 1024;
+    for (let start = 0; start < file.size; start += block) {
+        const end = Math.min(start + block, file.size);
+        const answer = await post('/digest', file.slice(start, end), signal, {
+            'Content-Type':'application/octet-stream', 'X-Hash-State':state,
+            'X-Final': end === file.size ? '1' : '0'
+        });
+        if (answer.digest) return answer.digest;
+        state = answer.state;
+    }
+}
+
+el('scan').onclick = async () => {
+    if (pending || !handles.size || !local) return;
+    reset();
+    entries.clear();
+    pending = new AbortController();
+    const {signal} = pending;
+    const controls = ['add','remove','scan'];
+    controls.forEach(id => el(id).disabled = true);
+    el('stop').disabled = false;
+    el('progress').removeAttribute('value');
+    const stats = {skipped:0};
+    let started;
+    try {
+        for (const handle of handles.values()) {
+            if (await handle.requestPermission({mode:'read'}) !== 'granted') {
+                throw new Error('Grant folder access and click Scan again.');
+            }
+        }
+        started = performance.now();
+        statusText('Listing files…');
+        for (const [label, handle] of handles) {
+            await inventory(handle, label, label.replace(/^Folder · /, ''), stats, signal);
+        }
+        const sizes = Array.from(entries.values(), entry => entry.size);
+        const matches = new Set(await post('/candidates', sizes, signal));
+        const candidates = [...entries].filter(([, entry]) => matches.has(entry.size));
+        const records = [];
+        el('progress').value = 0;
+        for (const [index, [id, entry]] of candidates.entries()) {
+            signal.throwIfAborted();
+            statusText('PHP hashing ' + (index + 1) + ' / ' + candidates.length + ' · ' + entry.path);
+            let hash;
+            try { hash = await digest(entry, signal); }
+            catch (error) {
+                signal.throwIfAborted();
+                if (!(error instanceof DOMException)) throw error;
+            }
+            if (hash) records.push([id, entry.size, hash, new Date(entry.modified).toISOString()]);
+            else stats.skipped++;
+            el('progress').value = 100 * (index + 1) / candidates.length;
+        }
+        const response = await post('/scan', records, signal);
+        signal.throwIfAborted();
+        for (const group of response.groups) {
+            for (const file of group) {
+                const entry = entries.get(file.id);
+                file.path = entry.path;
+                file.root = entry.root;
+                file.time = entry.modified / 1000;
+            }
+        }
+        result = response;
+        const seconds = ((performance.now() - started) / 1000).toFixed(1);
+        statusText(entries.size + ' files · ' + records.length + ' hashed · ' + seconds + ' s · ' +
+            (stats.skipped ? 'Incomplete, skipped files/folders: ' + stats.skipped : 'Complete'));
+    } catch (error) {
+        statusText(signal.aborted ? 'Scan stopped.' : error.message || 'Scan interrupted.');
+    } finally {
+        pending = null;
+        el('stop').disabled = true;
+        el('progress').value = result ? 100 : 0;
+        controls.forEach(id => el(id).disabled = false);
+        render();
+    }
+};
+restore();

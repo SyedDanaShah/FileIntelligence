@@ -2,7 +2,7 @@
 
 **Intelligent File Management and Duplicate Detection System**
 
-FileIntelligence is an open-source project with two prototype applications in one repository. Python scans local storage on the desktop. Laravel coordinates cloud scans through a web interface, starting with Google Drive. The learning goal is to compare the same workflow in both languages.
+FileIntelligence is an open-source project with two prototype applications in one repository. Python scans local storage on the desktop. Laravel runs locally and hashes files selected in Chrome. The learning goal is to compare the same workflow in both languages.
 
 **Start here** — [Current progress and next action](PROJECT_STATUS.md#15-immediate-next-actions) · [Feature comparison](docs/FEATURE_COMPARISON.md) · [Workflow comparison](docs/WORKFLOW_COMPARISON.md)
 
@@ -62,7 +62,7 @@ The project is designed with modularity, maintainability, performance and data s
 |---|---|---|
 | Python | Desktop application | Selected |
 | PHP and Laravel | Web application | Selected |
-| Google Drive | First cloud integration | Read-only prototype |
+| Google Drive | First cloud integration | Deferred |
 | Git | Version control | Selected |
 | GitHub | Repository and project management | Selected |
 | SQLite | Desktop inventory and settings | Prototype |
@@ -94,9 +94,9 @@ The project will evolve through clearly defined development phases, with each ph
 | Application | Start in | What you can try |
 |---|---|---|
 | Python desktop | [desktop/python](desktop/python) | Scan local and removable volumes together, protect folders and review files before recycling |
-| Laravel web | [web/laravel](web/laravel) | Compare sample folders, or connect Google Drive for read-only metadata review |
+| Laravel web | [web/laravel](web/laravel) | Compare browser-selected folders with PHP on localhost |
 
-Both versions retain the V3 folder list, recommendations, filters and grouped results. Start with the web demo for a three-file comparison without credentials. Live Drive access and Windows external-drive recycling still need acceptance testing on this build. No stable release is available.
+Both versions retain the V3 folder list, recommendations, filters and grouped results. Both applications now scan real local folders. Use Add folder → This Computer in each app. The source filter, web demo and sample roots are removed. Google Drive API and mixed-provider scans are deferred. See [local checks](docs/RUN_PROTOTYPES.md).
 
 ## Project Documentation
 

@@ -1,27 +1,16 @@
 """Tkinter UI for the Windows desktop application."""
 
 import json
-import re
 import os
 import queue
 import subprocess
 import threading
 import time
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, simpledialog
+from tkinter import ttk, filedialog, messagebox
 
 from duplicate_cleaner import scan
 from storage import BASE, LOG, LOG3, connect
-
-
-def drive_id(value):
-    match = re.fullmatch(
-        r"(?:https://drive\.google\.com/drive/(?:u/\d+/)?folders/([A-Za-z0-9_-]{1,200})/?(?:[?#].*)?|([A-Za-z0-9_-]{1,200}))",
-        value.strip(),
-    )
-    if not match:
-        raise ValueError("Enter a Google Drive folder link or ID.")
-    return match[1] or match[2]
 
 
 class App:
@@ -122,42 +111,25 @@ class App:
         self.checked = set()
         self.rows = {}
         self.show()
-        self.local_roots = self.roots
-        self.drive_roots = []
         with connect() as c:
-            for key, folders in [("roots", self.local_roots), ("drive_roots", self.drive_roots)]:
-                row = c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
-                if row:
-                    folders.extend(json.loads(row[0]))
-            last = c.execute("SELECT value FROM settings WHERE key='source'").fetchone()
-        self.source = tk.StringVar(value=last[0] if last else "This Computer")
-        source = ttk.Combobox(bar, textvariable=self.source, width=15, state="readonly",
-                              values=["This Computer", "Google Drive"])
-        source.pack(side="left", padx=4)
-        source.bind("<<ComboboxSelected>>", lambda _: self.refresh_roots())
-        self.source_picker = source
+            row = c.execute("SELECT value FROM settings WHERE key='roots'").fetchone()
+        if row:
+            self.roots = json.loads(row[0])
         self.refresh_roots()
         root.after(100, self.poll)
         root.protocol("WM_DELETE_WINDOW", self.close)
 
     def refresh_roots(self):
-        cloud = self.source.get() == "Google Drive"
-        self.roots = self.drive_roots if cloud else self.local_roots
         self.groups = []
         self.progress["value"] = 0
         self.show()
         self.folders.delete(0, "end")
         for path in self.roots:
             self.folders.insert("end", path)
-        self.controls[2].config(state="disabled" if cloud or not self.roots else "normal")
-        self.status.set("Drive IDs saved only. Use This Computer for Drive for desktop."
-                        if cloud else "Scan compares all listed folders.")
+        self.controls[2].config(state="normal" if self.roots else "disabled")
+        self.status.set("Scan compares all listed folders.")
         with connect() as c:
-            c.executemany("INSERT OR REPLACE INTO settings VALUES (?,?)", [
-                ("roots", json.dumps(self.local_roots)),
-                ("drive_roots", json.dumps(self.drive_roots)),
-                ("source", self.source.get()),
-            ])
+            c.execute("INSERT OR REPLACE INTO settings VALUES (?,?)", ("roots", json.dumps(self.roots)))
 
     def add(self):
         if self.busy:
@@ -170,40 +142,27 @@ class App:
         panel.pack(fill="both", expand=True)
         ttk.Label(panel, text="Choose a source").pack(anchor="w", pady=5)
 
-        def choose(cloud):
-            if cloud:
-                value = simpledialog.askstring("Google Drive", "Folder link or ID (saved for later scanning)", parent=dialog)
-                if not value:
-                    return
-                try:
-                    path = drive_id(value)
-                except ValueError as error:
-                    messagebox.showerror("Invalid folder", str(error), parent=dialog)
-                    return
-                roots = self.drive_roots
-            else:
-                value = filedialog.askdirectory(parent=dialog, mustexist=True,
-                                                title="Select a folder or drive")
-                if not value:
-                    return
-                path = os.path.normpath(value)
-                roots = self.local_roots
-            keys = roots if cloud else [os.path.normcase(os.path.normpath(p)) for p in roots]
-            key = path if cloud else os.path.normcase(path)
-            exists = key in keys
-            if not exists:
-                roots.append(path)
-            index = keys.index(key) if exists else len(roots) - 1
+        def choose():
+            value = filedialog.askdirectory(parent=dialog, mustexist=True, title="Select a folder or drive")
+            if not value:
+                return
             dialog.destroy()
-            self.source.set("Google Drive" if cloud else "This Computer")
-            self.refresh_roots()
+            path = os.path.normpath(value)
+            existing = [os.path.normcase(os.path.normpath(p)) for p in self.roots]
+            key = os.path.normcase(path)
+            if key in existing:
+                index = existing.index(key)
+                self.status.set("Folder already listed.")
+            else:
+                self.roots.append(path)
+                self.refresh_roots()
+                index = len(self.roots) - 1
+            self.folders.selection_clear(0, "end")
             self.folders.selection_set(index)
             self.folders.see(index)
-            if exists:
-                self.status.set("Folder already listed.")
 
-        for label, command in [("This Computer", lambda: choose(False)),
-                               ("Google Drive", lambda: choose(True)),
+        for label, command in [("This Computer", choose),
+                               ("Google Drive (coming later)", None),
                                ("OneDrive (coming later)", None),
                                ("Dropbox (coming later)", None),
                                ("Cancel", dialog.destroy)]:
@@ -220,7 +179,7 @@ class App:
         self.refresh_roots()
 
     def start(self):
-        if self.busy or not self.roots or self.source.get() != "This Computer":
+        if self.busy or not self.roots:
             return
         if any(not os.path.isdir(p) for p in self.roots):
             messagebox.showerror(
@@ -228,7 +187,6 @@ class App:
                 "Reconnect all selected drives or remove unavailable folders.",
             )
             return
-        self.source_picker.config(state="disabled")
         self.busy = True
         self.operation = "scan"
         self.cancel.config(state="normal")
@@ -237,6 +195,7 @@ class App:
         self.show()
         for b in self.controls:
             b.config(state="disabled")
+        self.started = time.monotonic()
         self.status.set("Scanning inventory...")
         self.progress["value"] = 0
 
@@ -265,7 +224,6 @@ class App:
                     self.status.set(data[0])
                     self.progress["value"] = data[1]
                     continue
-                self.source_picker.config(state="readonly")
                 self.busy = False
                 self.cancel.config(state="disabled")
                 for button in self.controls:
@@ -278,7 +236,7 @@ class App:
                 self.progress["value"] = 0 if groups is None else 100
                 self.show()
                 label = "Stopped." if groups is None else f"Found {len(self.groups)} duplicate groups."
-                self.status.set(f"{label} Skipped/errors: {len(errors)}")
+                self.status.set(f"{label} Skipped/errors: {len(errors)} · {time.monotonic() - self.started:.1f} s")
                 if errors:
                     (BASE / "scan_errors.txt").write_text("\n".join(errors), encoding="utf-8")
         except queue.Empty:

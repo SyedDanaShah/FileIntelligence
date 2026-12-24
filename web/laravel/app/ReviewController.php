@@ -3,63 +3,74 @@
 namespace App;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 class ReviewController
 {
-    private function connected(Request $request): bool
+    private function localOnly(Request $request): void
     {
-        return $request->session()->has('drive_token') && $request->session()->get('expires', 0) > time();
+        abort_unless(app()->environment('local')
+            && $request->getHost() === '127.0.0.1'
+            && $request->server('REMOTE_ADDR') === '127.0.0.1', 403);
     }
 
     public function index(Request $request)
     {
-        $connected = $this->connected($request);
-        $configured = config('drive.id') && config('drive.secret');
-
-        return response()->view('review', compact('connected', 'configured'))
-            ->header('Cache-Control', 'no-store, private');
+        $this->localOnly($request);
+        return response()->view('review')->header('Cache-Control', 'no-store');
     }
 
-    public function scan(Request $request, DriveInventory $drive, DuplicateScanner $scanner)
+    // Browser handles stay in Chrome. PHP only needs sizes to select candidates.
+    public function candidates(Request $request)
     {
-        $input = $request->validate([
-            'source' => ['required', 'in:demo,drive'],
-            'roots' => ['required', 'array', 'min:1', 'max:8'],
-            'roots.*' => ['required', 'string', 'distinct:strict', 'regex:/^[a-zA-Z0-9_-]{1,200}$/D'],
-        ]);
-        $roots = array_values($input['roots']);
-        abort_if(($input['source'] === 'drive') !== $this->connected($request), 401);
-        if ($this->connected($request)) {
-            try {
-                $files = $drive->collect($roots, $request->session()->get('drive_token'));
-            } catch (\Exception) {
-                return response()->json(['message' => 'Scan incomplete. Check folder access, reconnect or try a smaller folder.'], 422);
+        $this->localOnly($request);
+        $sizes = $request->json()->all();
+        abort_unless(array_is_list($sizes), 422);
+        $counts = [];
+        foreach ($sizes as $size) {
+            abort_unless(is_int($size) && $size >= 0, 422);
+            if ($size) {
+                $counts[$size] = ($counts[$size] ?? 0) + 1;
             }
-        } else {
-            abort_if(array_diff($roots, ['Work', 'Backup']), 401);
-            $files = $this->samples($roots);
         }
-
-        return response()->json($scanner->group($files))->header('Cache-Control', 'no-store, private');
+        return response()->json(array_keys(array_filter($counts, fn ($n) => $n > 1)));
     }
 
-    private function samples(array $roots): array
+    // Round-trip authenticated hash state so no scan data is saved in the session.
+    public function digest(Request $request)
     {
+        $this->localOnly($request);
+        $chunk = $request->getContent();
+        abort_unless(strlen($chunk) > 0 && strlen($chunk) <= 1048576, 422);
+        $token = $request->header('X-Hash-State');
+        try {
+            $context = $token ? Crypt::decrypt($token) : hash_init('sha256');
+        } catch (DecryptException) {
+            abort(422);
+        }
+        abort_unless($context instanceof \HashContext, 422);
+        hash_update($context, $chunk);
+        return response()->json($request->header('X-Final') === '1'
+            ? ['digest' => hash_final($context)]
+            : ['state' => Crypt::encrypt($context)])->header('Cache-Control', 'no-store');
+    }
+
+    public function scan(Request $request, DuplicateScanner $scanner)
+    {
+        $this->localOnly($request);
         $files = [];
-        foreach ([
-            ['Work', 'A.txt', 'abc', '2026-12-21'],
-            ['Backup', 'Archive/B.txt', 'abc', '2026-12-20'],
-            ['Work', 'C.txt', 'xyz', '2026-12-22'],
-        ] as [$root, $name, $content, $date]) {
-            if (in_array($root, $roots, true)) {
-                $files[] = [
-                    'root' => $root, 'id' => $name, 'path' => $root.'/'.$name,
-                    'mimeType' => 'text/plain', 'size' => strlen($content),
-                    'sha256Checksum' => hash('sha256', $content), 'modifiedTime' => $date.'T12:00:00Z',
-                ];
-            }
+        foreach ($request->json()->all() as $row) {
+            abort_unless(is_array($row) && count($row) === 4 && array_is_list($row), 422);
+            [$id, $size, $hash, $date] = $row;
+            abort_unless(is_int($id) && is_int($size) && is_string($hash)
+                && is_string($date) && strlen($date) <= 32, 422);
+            $files[] = [
+                'id' => $id, 'size' => $size, 'sha256Checksum' => $hash,
+                'modifiedTime' => $date, 'mimeType' => 'application/octet-stream',
+                'root' => '', 'path' => '',
+            ];
         }
-
-        return $files;
+        return response()->json($scanner->group($files));
     }
 }
